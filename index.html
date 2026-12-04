@@ -182,26 +182,74 @@ font-size:clamp(35px,5vw,58px);margin:20px 0 8px;
 .stats strong{display:block;font-size:24px}
 .stats small{color:var(--muted);font-size:10px;letter-spacing:.12em}
 
-/* FULL TEKKEN POSTER - NO CROPPING */
+/* TEKKEN POSTER */
 .feature-side{
 background:radial-gradient(circle,#301016,#08090d 80%);
-display:flex;
-align-items:center;
-justify-content:center;
-min-height:380px;
-padding:24px;
-overflow:hidden;
+display:flex;align-items:center;justify-content:center;
+min-height:380px;padding:24px;overflow:hidden;
 }
 .feature-side img{
-display:block;
-width:100%;
-height:auto;
-max-height:480px;
-object-fit:contain;
-object-position:center;
-transition:transform .5s ease;
+display:block;width:100%;height:auto;
+max-height:480px;object-fit:contain;
+object-position:center;transition:transform .5s ease;
 }
 .feature-side:hover img{transform:scale(1.025)}
+
+/* PLAYER REGISTRATION */
+.registration{
+background:linear-gradient(135deg,#171a20,#0c0e12);
+border:1px solid var(--line);
+padding:34px;
+}
+.registration-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:18px;
+}
+.form-group{
+display:flex;
+flex-direction:column;
+gap:9px;
+}
+.form-group label{
+color:#dfe1e6;
+font-size:11px;
+font-weight:900;
+letter-spacing:.12em;
+}
+.form-group input{
+width:100%;
+padding:15px;
+background:#090a0d;
+border:1px solid #343943;
+color:white;
+outline:none;
+font-size:14px;
+border-radius:0;
+}
+.form-group input:focus{
+border-color:var(--red);
+box-shadow:0 0 0 2px #f0222d22;
+}
+.form-group input::placeholder{color:#747985}
+.form-group input:read-only{color:#aaa}
+.form-note{
+color:var(--muted);
+font-size:12px;
+line-height:1.7;
+margin:18px 0;
+}
+.form-message{
+margin-top:16px;
+font-size:13px;
+line-height:1.6;
+}
+.form-message.success{color:#69e6a1}
+.form-message.error{color:#ff6870}
+.registration button:disabled{
+opacity:.6;
+cursor:not-allowed;
+}
 
 /* CARDS */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -276,6 +324,8 @@ grid-template-columns:1fr;padding:55px 0 35px;min-height:auto;
 .cta .btn{margin-top:20px}
 .footer{display:block;line-height:2.1}
 .stats{gap:20px}
+.registration{padding:22px}
+.registration-grid{grid-template-columns:1fr}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -299,6 +349,7 @@ transition-duration:.01ms!important;
 </a>
 <nav>
 <a href="#tournaments">TOURNAMENTS</a>
+<a href="#register">REGISTER</a>
 <a href="#matches">MATCH CENTER</a>
 <a href="#features">FEATURES</a>
 <a href="#contact">CONTACT</a>
@@ -357,7 +408,7 @@ COMPETE WITH THE BEST <b>✦</b>
 </div>
 
 <p class="muted">Tournament date: 9 December · Player count and match schedule to be announced.</p>
-<a class="btn" href="#contact">REGISTRATION DETAILS ↗</a>
+<a class="btn" href="#register">REGISTER NOW ↗</a>
 </div>
 
 <div class="feature-side">
@@ -366,6 +417,65 @@ src="assets/tekken8-championship.png"
 alt="TEKKEN 8 Championship by HITMAN ARENA"
 loading="lazy">
 </div>
+</div>
+</section>
+
+<!-- PLAYER REGISTRATION -->
+<section class="wrap reveal" id="register">
+<div class="section-head">
+<div>
+<div class="eyebrow">JOIN THE COMPETITION</div>
+<h2>PLAYER REGISTRATION</h2>
+</div>
+<p>Register for the TEKKEN 8 Championship at HITMAN GAMING ZONE.</p>
+</div>
+
+<div class="registration">
+<form id="registrationForm">
+<div class="registration-grid">
+
+<div class="form-group">
+<label for="full_name">PLAYER NAME</label>
+<input id="full_name" name="full_name"
+type="text" maxlength="80"
+placeholder="Enter your full name" required>
+</div>
+
+<div class="form-group">
+<label for="mobile_number">MOBILE NUMBER</label>
+<input id="mobile_number" name="mobile_number"
+type="tel" inputmode="numeric"
+maxlength="10" pattern="[0-9]{10}"
+placeholder="10-digit mobile number" required>
+</div>
+
+<div class="form-group">
+<label for="game_id">TEKKEN PLAYER ID</label>
+<input id="game_id" name="game_id"
+type="text" maxlength="60"
+placeholder="Enter your player ID" required>
+</div>
+
+<div class="form-group">
+<label for="platform">PLATFORM</label>
+<input id="platform" type="text"
+value="PlayStation 5 (PS5)" readonly>
+</div>
+
+</div>
+
+<p class="form-note">
+By submitting, you request registration for the TEKKEN 8 Championship.
+Your entry is not confirmed until HITMAN GAMING ZONE approves it.
+</p>
+
+<button class="btn" id="registerButton" type="submit">
+SUBMIT REGISTRATION ↗
+</button>
+
+<div id="formMessage" class="form-message"
+role="status" aria-live="polite"></div>
+</form>
 </div>
 </section>
 
@@ -434,6 +544,60 @@ loading="lazy">
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
 
+/* PLAYER REGISTRATION API */
+const registrationForm = document.getElementById("registrationForm");
+const registerButton = document.getElementById("registerButton");
+const formMessage = document.getElementById("formMessage");
+
+registrationForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  formMessage.textContent = "";
+  formMessage.className = "form-message";
+  registerButton.disabled = true;
+  registerButton.textContent = "SUBMITTING...";
+
+  const formData = new FormData(registrationForm);
+
+  const playerData = {
+    full_name: String(formData.get("full_name") || "").trim(),
+    mobile_number: String(formData.get("mobile_number") || "").trim(),
+    game_id: String(formData.get("game_id") || "").trim()
+  };
+
+  try {
+    const response = await fetch("/api/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(playerData)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Registration failed.");
+    }
+
+    formMessage.textContent =
+      "✓ Registration submitted successfully! Await approval from HITMAN GAMING ZONE.";
+    formMessage.classList.add("success");
+
+    registrationForm.reset();
+
+  } catch (error) {
+    formMessage.textContent = error.message ||
+      "Something went wrong. Please try again.";
+    formMessage.classList.add("error");
+
+  } finally {
+    registerButton.disabled = false;
+    registerButton.textContent = "SUBMIT REGISTRATION ↗";
+  }
+});
+
+/* SCROLL REVEAL */
 const observer=new IntersectionObserver(entries=>{
 entries.forEach(entry=>{
 if(entry.isIntersecting){
