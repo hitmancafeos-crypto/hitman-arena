@@ -5,305 +5,608 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090a0d">
-<title>HITMAN ARENA | Admin Dashboard</title>
+<title>HITMAN ARENA | Admin</title>
 
 <style>
 :root{
---bg:#090a0d;--panel:#121419;--red:#f0222d;
---white:#f5f6f8;--muted:#9da2ad;--line:#292d35;
+  --bg:#090a0d;
+  --panel:#121419;
+  --panel2:#181b22;
+  --red:#ef2633;
+  --gold:#d9b45b;
+  --white:#f5f6f8;
+  --muted:#9299a6;
+  --line:#292d35;
+  --green:#42d99b;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-.wrap{width:min(1100px,94%);margin:auto;padding:25px 0 50px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.08em}
-.brand img{width:52px;height:52px;object-fit:contain;mix-blend-mode:screen}
-.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-h1{font-size:21px;margin:0}
-h2{font-size:23px;margin:0 0 8px}
-.muted{color:var(--muted);font-size:13px;line-height:1.6}
-.panel{background:var(--panel);border:1px solid var(--line);padding:22px;margin-top:22px}
-label{display:block;font-size:11px;font-weight:bold;letter-spacing:.12em;color:#c6c9d0;margin:16px 0 8px}
-input{width:100%;padding:14px;background:#090a0d;border:1px solid #343943;color:white;font-size:15px;outline:none}
-input:focus{border-color:var(--red)}
-button{border:0;background:var(--red);color:white;padding:12px 16px;font-weight:900;cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}
-.secondary{background:#343943}
-.reject{background:#542027}
+body{
+  margin:0;background:var(--bg);color:var(--white);
+  font-family:Arial,Helvetica,sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
 .hidden{display:none!important}
-.message{font-size:13px;line-height:1.6;margin-top:14px}
-.error{color:#ff7880}
-.success{color:#6ee7a0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
-.stat{background:#090a0d;border:1px solid var(--line);padding:16px}
-.stat strong{display:block;font-size:26px}
-.stat span{font-size:10px;color:var(--muted);letter-spacing:.12em}
-.table-wrap{overflow-x:auto;margin-top:20px}
-table{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}
-th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line)}
-th{font-size:10px;color:var(--muted);letter-spacing:.1em}
-.pill{display:inline-block;padding:5px 8px;font-size:10px;font-weight:bold;text-transform:uppercase}
-.pending{background:#443819;color:#ffd36e}
-.approved{background:#153b2b;color:#6ee7a0}
-.rejected{background:#481d22;color:#ff8b91}
-.actions{display:flex;gap:7px}
-.actions button{padding:8px 10px;font-size:10px}
-.top-actions{display:flex;gap:10px;align-items:center}
-a{color:#ff6870;text-decoration:none}
-@media(max-width:600px){
-.wrap{padding-top:16px}.panel{padding:16px}
-.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:21px}
-.brand img{width:42px;height:42px}h1{font-size:17px}
-.top-actions button{padding:9px;font-size:10px}
+a{color:inherit;text-decoration:none}
+.layout{min-height:100vh}
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:235px;
+  background:#0d0f13;border-right:1px solid var(--line);
+  padding:22px 15px;z-index:5;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  padding:0 8px 24px;border-bottom:1px solid var(--line);
+}
+.brand img{
+  width:45px;height:45px;object-fit:contain;
+  mix-blend-mode:screen;
+}
+.brand strong{font-size:14px;letter-spacing:2px}
+.brand small{
+  display:block;color:var(--muted);font-size:9px;
+  margin-top:5px;letter-spacing:2px;
+}
+.nav-title{
+  color:#707784;font-size:9px;font-weight:bold;
+  letter-spacing:2px;margin:25px 10px 10px;
+}
+.nav button{
+  width:100%;display:flex;align-items:center;gap:12px;
+  background:transparent;border:0;color:#aeb4bf;
+  padding:13px 12px;text-align:left;font-size:12px;
+  font-weight:bold;margin:3px 0;border-radius:5px;
+}
+.nav button.active{
+  color:white;background:#291519;
+  border-left:3px solid var(--red);
+}
+.nav button:hover{background:#1a1d24}
+.nav-icon{width:18px;text-align:center;color:var(--gold)}
+.sidebar-bottom{
+  position:absolute;bottom:20px;left:15px;right:15px;
+  border-top:1px solid var(--line);padding-top:15px;
+}
+.sidebar-bottom a,.sidebar-bottom button{
+  display:block;width:100%;padding:11px 10px;
+  border:0;background:transparent;color:var(--muted);
+  text-align:left;font-size:11px;
+}
+.main{margin-left:235px;min-height:100vh}
+.topbar{
+  height:72px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 30px;background:#0c0e12;
+}
+.topbar h1{font-size:16px;letter-spacing:1px;margin:0}
+.topbar small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.admin-tag{
+  border:1px solid #553039;color:#ff7b83;
+  padding:8px 11px;font-size:9px;letter-spacing:1px;
+}
+.content{padding:28px 30px 50px;max-width:1400px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.page-heading{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;margin-bottom:22px;flex-wrap:wrap;
+}
+.page-heading h2{font-size:22px;margin:0}
+.page-heading p{font-size:12px;color:var(--muted);margin:7px 0 0}
+.eyebrow{
+  color:var(--gold);font-size:9px;font-weight:bold;
+  letter-spacing:2px;margin-bottom:8px;
+}
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;margin-bottom:22px;
+}
+.stat{
+  background:var(--panel);border:1px solid var(--line);
+  padding:20px;position:relative;overflow:hidden;
+}
+.stat:after{
+  content:"";position:absolute;right:-20px;top:-30px;
+  width:85px;height:85px;border:1px solid #292d35;
+  transform:rotate(35deg);
+}
+.stat-label{
+  color:var(--muted);font-size:9px;
+  letter-spacing:1.5px;font-weight:bold;
+}
+.stat-value{font-size:30px;font-weight:900;margin-top:12px}
+.stat-note{font-size:10px;color:var(--gold);margin-top:7px}
+.grid-two{
+  display:grid;grid-template-columns:1.2fr .8fr;gap:16px;
+}
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  padding:20px;margin-bottom:16px;min-width:0;
+}
+.card-title{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;margin-bottom:18px;
+}
+.card-title h3{font-size:13px;margin:0;letter-spacing:.5px}
+.card-title span{font-size:9px;color:var(--muted)}
+.empty{
+  padding:28px 12px;text-align:center;color:var(--muted);
+  font-size:12px;border:1px dashed #343943;
+}
+.form-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 14px;
+}
+.field{margin-bottom:15px;min-width:0}
+.field.full{grid-column:1/-1}
+label{
+  display:block;color:#aeb4bf;font-size:9px;
+  font-weight:bold;letter-spacing:1px;margin-bottom:8px;
+}
+input,select{
+  width:100%;padding:13px;background:#090b0f;
+  border:1px solid #343943;color:white;outline:none;
+  border-radius:2px;font-size:12px;min-width:0;
+}
+input:focus,select:focus{border-color:var(--red)}
+select option{background:#121419}
+.btn{
+  border:0;background:var(--red);color:white;
+  padding:12px 17px;font-size:10px;font-weight:900;
+  letter-spacing:1px;
+}
+.btn:hover{filter:brightness(1.15)}
+.btn.gold{background:#b68d3e;color:#111}
+.btn.secondary{background:#303640}
+.btn.small{padding:8px 11px;font-size:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.toolbar{
+  display:flex;gap:9px;align-items:center;flex-wrap:wrap;
+}
+.toolbar select{width:auto;min-width:150px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:570px}
+th,td{
+  text-align:left;padding:13px 10px;
+  border-bottom:1px solid var(--line);font-size:11px;
+}
+th{
+  color:var(--muted);font-size:9px;
+  letter-spacing:1px;font-weight:bold;
+}
+td{color:#d8dbe1}
+.pill{
+  display:inline-block;padding:5px 8px;
+  font-size:8px;font-weight:bold;letter-spacing:1px;
+  text-transform:uppercase;background:#292d35;color:#cbd0d9;
+}
+.pill.live{background:#4a191e;color:#ff858b}
+.pill.completed{background:#153a2d;color:#64e7ae}
+.pill.upcoming{background:#39301a;color:#e8c56d}
+.player-list{display:grid;gap:10px}
+.player-item{
+  display:flex;align-items:center;gap:12px;
+  background:#0d0f13;border:1px solid var(--line);
+  padding:11px;
+}
+.avatar{
+  width:39px;height:39px;border-radius:50%;
+  background:#282c35;display:flex;align-items:center;
+  justify-content:center;color:var(--gold);
+  font-weight:bold;overflow:hidden;flex-shrink:0;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.player-info{min-width:0;flex:1}
+.player-info strong{font-size:12px;display:block}
+.player-info small{font-size:10px;color:var(--muted);display:block;margin-top:5px}
+.match-list{display:grid;gap:12px}
+.match{
+  background:#0d0f13;border:1px solid var(--line);
+  padding:15px;
+}
+.match-top{
+  display:flex;justify-content:space-between;gap:10px;
+  align-items:center;margin-bottom:13px;
+}
+.match-top strong{font-size:10px;color:var(--gold)}
+.match-top small{font-size:9px;color:var(--muted)}
+.match-versus{
+  display:grid;grid-template-columns:1fr auto 1fr;
+  gap:10px;align-items:center;text-align:center;
+}
+.match-player{font-size:11px;font-weight:bold;overflow-wrap:anywhere}
+.match-player small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+.vs{font-size:9px;color:var(--red);font-weight:bold}
+.match-bottom{
+  border-top:1px solid var(--line);margin-top:13px;
+  padding-top:11px;display:flex;justify-content:space-between;
+  align-items:center;gap:8px;flex-wrap:wrap;
+}
+.score{color:var(--gold);font-size:12px;font-weight:bold}
+.message{font-size:11px;margin-top:12px;line-height:1.6}
+.message.error{color:#ff777e}
+.message.success{color:var(--green)}
+.login-wrap{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:20px;
+  background:radial-gradient(ellipse at 50% 0%,#291216 0%,#090a0d 55%);
+}
+.login-box{
+  width:min(420px,100%);padding:30px;
+  background:var(--panel);border:1px solid var(--line);
+}
+.login-brand{text-align:center;margin-bottom:25px}
+.login-brand img{width:90px;height:75px;object-fit:contain;mix-blend-mode:screen}
+.login-brand h2{font-size:17px;letter-spacing:3px;margin:8px 0}
+.login-brand p{font-size:9px;color:var(--gold);letter-spacing:3px}
+.login-box h3{font-size:19px;margin:0}
+.login-box>p{font-size:11px;color:var(--muted);line-height:1.6}
+.login-box .btn{width:100%;margin-top:8px}
+.mobile-head{display:none}
+@media(max-width:900px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-two{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  .sidebar{
+    position:fixed;top:auto;bottom:0;left:0;right:0;
+    width:100%;height:65px;padding:5px 4px;
+    border-right:0;border-top:1px solid var(--line);
+    background:#0c0e12;
+  }
+  .brand,.nav-title,.sidebar-bottom{display:none}
+  .nav{display:flex;justify-content:space-around;height:100%;gap:2px}
+  .nav button{
+    flex:1;display:flex;flex-direction:column;
+    justify-content:center;align-items:center;gap:4px;
+    padding:5px 1px;margin:0;border-radius:3px;
+    font-size:8px;border-left:0;
+  }
+  .nav button.active{border-left:0;border-top:2px solid var(--red)}
+  .nav-icon{font-size:16px;width:auto}
+  .main{margin-left:0;padding-bottom:65px}
+  .topbar{height:62px;padding:0 15px}
+  .topbar h1{font-size:13px}
+  .admin-tag{font-size:8px;padding:7px}
+  .content{padding:20px 14px 35px}
+  .page-heading h2{font-size:19px}
+  .stats{gap:9px}
+  .stat{padding:14px}
+  .stat-value{font-size:25px}
+  .stat-label{font-size:8px}
+  .stat-note{font-size:9px}
+  .card{padding:15px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .toolbar select{width:100%}
 }
 </style>
 </head>
 
 <body>
-<div class="wrap">
 
-<header>
-<a class="brand" href="index.html">
-<img src="assets/hitman-logo.png" alt="HITMAN">
-<div>HITMAN ARENA<small>PRIVATE ADMIN DASHBOARD</small></div>
-</a>
-<div class="top-actions">
-<a href="index.html">PUBLIC WEBSITE ↗</a>
-<button id="logoutButton" class="secondary hidden">LOG OUT</button>
-</div>
-</header>
-
-<section id="loginPanel" class="panel">
-<h2>Admin Login</h2>
-<p class="muted">Sign in to manage HITMAN ARENA registrations.</p>
-
-<form id="loginForm">
-<label for="password">ADMIN PASSWORD</label>
-<input id="password" type="password" autocomplete="current-password" required>
-<button id="loginButton" type="submit">SECURE LOGIN ↗</button>
-</form>
-
-<div id="loginMessage" class="message" role="status" aria-live="polite"></div>
+<!-- LOGIN -->
+<section id="loginScreen" class="login-wrap">
+  <div class="login-box">
+    <div class="login-brand">
+      <img src="assets/hitman-logo.png" alt="HITMAN">
+      <h2>HITMAN ARENA</h2>
+      <p>BY HITMAN GAMING ZONE</p>
+    </div>
+    <h3>Admin Login</h3>
+    <p>Sign in to control tournaments, players, matches and results.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label>ADMIN PASSWORD</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn" id="loginButton" type="submit">SECURE LOGIN ↗</button>
+    </form>
+    <div id="loginMessage" class="message"></div>
+  </div>
 </section>
 
-<section id="dashboard" class="hidden">
-<div class="panel">
-<h2>Player Registrations</h2>
-<p class="muted">TEKKEN 8 CHAMPIONSHIP · All dates and times in IST.</p>
+<!-- DASHBOARD -->
+<div id="app" class="layout hidden">
 
-<div class="stats">
-<div class="stat"><strong id="totalCount">0</strong><span>TOTAL PLAYERS</span></div>
-<div class="stat"><strong id="pendingCount">0</strong><span>PENDING</span></div>
-<div class="stat"><strong id="approvedCount">0</strong><span>APPROVED</span></div>
-</div>
+<aside class="sidebar">
+  <a href="index.html" class="brand">
+    <img src="assets/hitman-logo.png" alt="HITMAN">
+    <div>
+      <strong>HITMAN ARENA</strong>
+      <small>ADMIN CONTROL</small>
+    </div>
+  </a>
 
-<div id="dashboardMessage" class="message" role="status" aria-live="polite"></div>
+  <div class="nav-title">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-page="overview"><span class="nav-icon">▦</span>Overview</button>
+    <button data-page="players"><span class="nav-icon">♟</span>Players</button>
+    <button data-page="tournaments"><span class="nav-icon">🏆</span>Tournaments</button>
+    <button data-page="matches"><span class="nav-icon">⚔</span>Matches</button>
+    <button data-page="results"><span class="nav-icon">◈</span>Results</button>
+  </nav>
 
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>PLAYER</th>
-<th>MOBILE</th>
-<th>GAME ID</th>
-<th>PLATFORM</th>
-<th>SUBMITTED (IST)</th>
-<th>STATUS</th>
-<th>ACTION</th>
-</tr>
-</thead>
-<tbody id="registrationRows"></tbody>
-</table>
-</div>
-</div>
-</section>
+  <div class="sidebar-bottom">
+    <a href="index.html">↗ VIEW PUBLIC WEBSITE</a>
+    <button id="logoutButton">↪ LOG OUT</button>
+  </div>
+</aside>
 
-<p class="muted" style="margin-top:24px">HITMAN ARENA · BY HITMAN GAMING ZONE</p>
-</div>
+<main class="main">
+  <header class="topbar">
+    <div>
+      <h1>HITMAN ARENA</h1>
+      <small>TOURNAMENT CONTROL CENTER</small>
+    </div>
+    <span class="admin-tag">● ADMIN ACCESS</span>
+  </header>
 
-<script>
-const loginPanel=document.getElementById("loginPanel");
-const dashboard=document.getElementById("dashboard");
-const loginForm=document.getElementById("loginForm");
-const loginButton=document.getElementById("loginButton");
-const loginMessage=document.getElementById("loginMessage");
-const dashboardMessage=document.getElementById("dashboardMessage");
-const logoutButton=document.getElementById("logoutButton");
-const rows=document.getElementById("registrationRows");
+  <div class="content">
 
-function showDashboard(show){
- loginPanel.classList.toggle("hidden",show);
- dashboard.classList.toggle("hidden",!show);
- logoutButton.classList.toggle("hidden",!show);
-}
+    <!-- OVERVIEW -->
+    <section class="page active" id="page-overview">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">COMMAND CENTER</div>
+          <h2>Overview</h2>
+          <p>Your tournament activity at a glance.</p>
+        </div>
+        <button class="btn secondary" onclick="refreshData()">↻ REFRESH</button>
+      </div>
 
-function showMessage(element,text,type){
- element.textContent=text;
- element.className="message "+(type||"");
-}
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">TOTAL PLAYERS</div>
+          <div class="stat-value" id="statPlayers">0</div>
+          <div class="stat-note">Registered profiles</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">TOURNAMENTS</div>
+          <div class="stat-value" id="statTournaments">0</div>
+          <div class="stat-note">All competitions</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">TOTAL MATCHES</div>
+          <div class="stat-value" id="statMatches">0</div>
+          <div class="stat-note">Fixtures created</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">LIVE MATCHES</div>
+          <div class="stat-value" id="statLive">0</div>
+          <div class="stat-note">Currently in progress</div>
+        </div>
+      </div>
 
-async function loadRegistrations(){
- const response=await fetch("/api/admin/registrations",{
- credentials:"same-origin"
- });
+      <div class="grid-two">
+        <div class="card">
+          <div class="card-title">
+            <h3>RECENT MATCHES</h3>
+            <span>LATEST ACTIVITY</span>
+          </div>
+          <div id="overviewMatches" class="match-list">
+            <div class="empty">No matches available yet.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <h3>PLAYER ROSTER</h3>
+            <span>RECENT PLAYERS</span>
+          </div>
+          <div id="overviewPlayers" class="player-list">
+            <div class="empty">No players added yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
- if(response.status===401){
-  showDashboard(false);
-  return;
- }
+    <!-- PLAYERS -->
+    <section class="page" id="page-players">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">COMPETITOR MANAGEMENT</div>
+          <h2>Players</h2>
+          <p>Create player profiles and manage gamer details.</p>
+        </div>
+      </div>
 
- const data=await response.json();
+      <div class="card">
+        <div class="card-title">
+          <h3>ADD NEW PLAYER</h3>
+          <span>PLAYER PROFILE</span>
+        </div>
+        <form id="playerForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>PLAYER NAME *</label>
+              <input id="playerName" placeholder="Enter player name" required>
+            </div>
+            <div class="field">
+              <label>GAMER TAG / GAME ID</label>
+              <input id="playerTag" placeholder="Enter gamer ID">
+            </div>
+            <div class="field full">
+              <label>PROFILE PHOTO URL</label>
+              <input id="playerAvatar" type="url" placeholder="https://example.com/photo.jpg">
+            </div>
+          </div>
+          <button class="btn" type="submit">+ ADD PLAYER</button>
+        </form>
+        <div id="playerMessage" class="message"></div>
+      </div>
 
- if(!response.ok){
-  throw new Error(data.message||"Could not load registrations.");
- }
+      <div class="card">
+        <div class="card-title">
+          <h3>ALL PLAYERS</h3>
+          <span id="playerTotal">0 PLAYERS</span>
+        </div>
+        <div id="allPlayers" class="player-list">
+          <div class="empty">No players added yet.</div>
+        </div>
+      </div>
+    </section>
 
- showDashboard(true);
- renderRows(data.registrations||[]);
-}
+    <!-- TOURNAMENTS -->
+    <section class="page" id="page-tournaments">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">COMPETITION MANAGEMENT</div>
+          <h2>Tournaments</h2>
+          <p>Create and manage your competitions.</p>
+        </div>
+      </div>
 
-function renderRows(items){
- document.getElementById("totalCount").textContent=items.length;
- document.getElementById("pendingCount").textContent=
-  items.filter(x=>x.status==="pending").length;
- document.getElementById("approvedCount").textContent=
-  items.filter(x=>x.status==="approved").length;
+      <div class="card">
+        <div class="card-title">
+          <h3>CREATE TOURNAMENT</h3>
+          <span>NEW COMPETITION</span>
+        </div>
+        <form id="tournamentForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>TOURNAMENT NAME *</label>
+              <input id="tournamentName" placeholder="e.g. TEKKEN 8 Championship" required>
+            </div>
+            <div class="field">
+              <label>GAME *</label>
+              <input id="tournamentGame" placeholder="e.g. TEKKEN 8" required>
+            </div>
+            <div class="field">
+              <label>STATUS</label>
+              <select id="tournamentStatus">
+                <option value="upcoming">Upcoming</option>
+                <option value="live">Live</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>CURRENT STAGE</label>
+              <select id="tournamentStage">
+                <option>Round 1</option>
+                <option>Round of 16</option>
+                <option>Quarter Final</option>
+                <option>Semi Final</option>
+                <option>Final</option>
+                <option>Completed</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn" type="submit">+ CREATE TOURNAMENT</button>
+        </form>
+        <div id="tournamentMessage" class="message"></div>
+      </div>
 
- rows.replaceChildren();
+      <div class="card">
+        <div class="card-title">
+          <h3>TOURNAMENT LIST</h3>
+          <span id="tournamentTotal">0 TOURNAMENTS</span>
+        </div>
+        <div id="allTournaments">
+          <div class="empty">No tournaments created yet.</div>
+        </div>
+      </div>
+    </section>
 
- if(!items.length){
-  const tr=document.createElement("tr");
-  const td=document.createElement("td");
-  td.colSpan=7;
-  td.textContent="No registrations found.";
-  tr.append(td);
-  rows.append(tr);
-  return;
- }
+    <!-- MATCHES -->
+    <section class="page" id="page-matches">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">FIXTURES & SCHEDULE</div>
+          <h2>Matches</h2>
+          <p>Create fixtures between tournament players.</p>
+        </div>
+      </div>
 
- items.forEach(item=>{
-  const tr=document.createElement("tr");
+      <div class="card">
+        <div class="card-title">
+          <h3>CREATE MATCH</h3>
+          <span>NEW FIXTURE</span>
+        </div>
+        <form id="matchForm">
+          <div class="form-grid">
+            <div class="field full">
+              <label>TOURNAMENT *</label>
+              <select id="matchTournament" required>
+                <option value="">Select tournament</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>ROUND / STAGE *</label>
+              <select id="matchRound" required>
+                <option>Round 1</option>
+                <option>Round of 16</option>
+                <option>Quarter Final</option>
+                <option>Semi Final</option>
+                <option>Final</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>MATCH NUMBER *</label>
+              <input id="matchNumber" type="number" min="1" value="1" required>
+            </div>
+            <div class="field">
+              <label>PLAYER 1 *</label>
+              <select id="matchPlayer1" required>
+                <option value="">Select player</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>PLAYER 2 *</label>
+              <select id="matchPlayer2" required>
+                <option value="">Select player</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>MATCH DATE & TIME</label>
+              <input id="matchDate" type="datetime-local">
+            </div>
+          </div>
+          <button class="btn" type="submit">+ CREATE MATCH</button>
+        </form>
+        <div id="matchMessage" class="message"></div>
+      </div>
 
-  [
-   item.full_name,
-   item.mobile_number,
-   item.game_id,
-   item.platform,
-   item.created_at_ist
-  ].forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value??"—";
-   tr.append(td);
-  });
+      <div class="card">
+        <div class="card-title">
+          <h3>ALL FIXTURES</h3>
+          <span id="matchTotal">0 MATCHES</span>
+        </div>
+        <div id="allMatches" class="match-list">
+          <div class="empty">No matches created yet.</div>
+        </div>
+      </div>
+    </section>
 
-  const statusTd=document.createElement("td");
-  const pill=document.createElement("span");
-  pill.className="pill "+item.status;
-  pill.textContent=item.status;
-  statusTd.append(pill);
-  tr.append(statusTd);
+    <!-- RESULTS -->
+    <section class="page" id="page-results">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">MATCH OUTCOMES</div>
+          <h2>Results</h2>
+          <p>Enter scores and declare match winners.</p>
+        </div>
+      </div>
 
-  const actionTd=document.createElement("td");
-  const actions=document.createElement("div");
-  actions.className="actions";
-
-  if(item.status!=="approved"){
-   const approve=document.createElement("button");
-   approve.textContent="APPROVE";
-   approve.addEventListener("click",()=>updateStatus(item.id,"approved"));
-   actions.append(approve);
-  }
-
-  if(item.status!=="rejected"){
-   const reject=document.createElement("button");
-   reject.textContent="REJECT";
-   reject.className="reject";
-   reject.addEventListener("click",()=>updateStatus(item.id,"rejected"));
-   actions.append(reject);
-  }
-
-  if(item.status!=="pending"){
-   const reset=document.createElement("button");
-   reset.textContent="RESET";
-   reset.className="secondary";
-   reset.addEventListener("click",()=>updateStatus(item.id,"pending"));
-   actions.append(reset);
-  }
-
-  actionTd.append(actions);
-  tr.append(actionTd);
-  rows.append(tr);
- });
-}
-
-async function updateStatus(id,status){
- if(!confirm("Change this player's status to "+status.toUpperCase()+"?"))return;
-
- showMessage(dashboardMessage,"Updating registration…","");
-
- try{
-  const response=await fetch("/api/admin/update-status",{
-   method:"POST",
-   credentials:"same-origin",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({id,status})
-  });
-
-  const data=await response.json();
-
-  if(!response.ok)throw new Error(data.message||"Update failed.");
-
-  showMessage(dashboardMessage,"Registration status updated.","success");
-  await loadRegistrations();
-
- }catch(error){
-  showMessage(dashboardMessage,error.message,"error");
- }
-}
-
-loginForm.addEventListener("submit",async event=>{
- event.preventDefault();
- loginButton.disabled=true;
-
- showMessage(loginMessage,"Checking login…","");
-
- try{
-  const response=await fetch("/api/admin/login",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    password:document.getElementById("password").value
-   })
-  });
-
-  const data=await response.json();
-
-  if(!response.ok)throw new Error(data.message||"Login failed.");
-
-  document.getElementById("password").value="";
-  showMessage(loginMessage,"Login successful.","success");
-  await loadRegistrations();
-
- }catch(error){
-  showMessage(loginMessage,error.message,"error");
- }finally{
-  loginButton.disabled=false;
- }
-});
-
-logoutButton.addEventListener("click",async()=>{
- await fetch("/api/admin/logout",{
-  method:"POST",
-  credentials:"same-origin"
- });
-
- showDashboard(false);
- showMessage(loginMessage,"You have been logged out.","success");
-});
-
-loadRegistrations().catch(error=>{
- showMessage(loginMessage,error.message,"error");
-});
-</script>
-</body>
-</html>
+      <div class="card">
+        <div class="card-title">
+          <h3>UPDATE MATCH RESULT</h3>
+          <span>SCORE MANAGEMENT</span>
+        </div>
+        <form id="resultForm">
+          <div class="field">
+            <label>SELECT MATCH *</label>
+            <select id="resultMatch" required>
+              <option value="">Select a match</option>
+            </select>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label id="scoreLabel1">PLAYER 1 SCORE</label>
+              <input id="score1" type="number" min="0" value="0" required>
+            </div>
+            <div class="field">
+              <label id="scoreLabel2">PLAYER 2 SCORE</label>
+              <input id="score2" type="number" min="0" value="0" required>
+            </div>
+          </div>
+          <p class="muted">The play
