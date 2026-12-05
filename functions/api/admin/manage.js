@@ -1,0 +1,259 @@
+
+import { isAdminRequest, json } from "./_auth.js";
+
+const allowedStages = [
+  "Round 1",
+  "Round of 16",
+  "Quarter Final",
+  "Semi Final",
+  "Final",
+  "Completed"
+];
+
+export async function onRequest({ request, env }) {
+  if (!await isAdminRequest(request, env)) {
+    return json({ success: false, message: "Unauthorized" }, 401);
+  }
+
+  if (request.method === "GET") {
+    try {
+      const [players, tournaments, matches] = await Promise.all([
+        env.DB.prepare(
+          "SELECT * FROM players ORDER BY id DESC"
+        ).all(),
+
+        env.DB.prepare(
+          "SELECT * FROM tournaments ORDER BY id DESC"
+        ).all(),
+
+        env.DB.prepare(
+          "SELECT * FROM matches ORDER BY id DESC"
+        ).all()
+      ]);
+
+      return json({
+        success: true,
+        players: players.results || [],
+        tournaments: tournaments.results || [],
+        matches: matches.results || []
+      });
+    } catch (error) {
+      console.error("Manage GET error:", error);
+      return json({ success: false, message: "Unable to load data" }, 500);
+    }
+  }
+
+  if (request.method !== "POST") {
+    return json({ success: false, message: "Method not allowed" }, 405);
+  }
+
+  try {
+    const data = await request.json();
+    const action = data.action;
+
+    // ADD PLAYER
+    if (action === "add_player") {
+      const name = String(data.display_name || "").trim();
+      const gamerTag = String(data.gamer_tag || "").trim();
+      const avatar = String(data.avatar_url || "").trim();
+
+      if (!name || name.length > 80) {
+        return json({ success: false, message: "Enter a valid player name" }, 400);
+      }
+
+      if (avatar) {
+        try {
+          const url = new URL(avatar);
+          if (!["http:", "https:"].includes(url.protocol)) throw new Error();
+        } catch {
+          return json({ success: false, message: "Enter a valid photo URL" }, 400);
+        }
+      }
+
+      const result = await env.DB.prepare(`
+        INSERT INTO players (display_name, gamer_tag, avatar_url)
+        VALUES (?, ?, ?)
+      `).bind(name, gamerTag || null, avatar || null).run();
+
+      return json({
+        success: true,
+        message: "Player added successfully",
+        id: result.meta?.last_row_id
+      });
+    }
+
+    // CREATE TOURNAMENT
+    if (action === "create_tournament") {
+      const name = String(data.name || "").trim();
+      const game = String(data.game || "").trim();
+      const status = String(data.status || "upcoming");
+      const stage = String(data.current_stage || "Round 1");
+
+      if (!name || !game || name.length > 100 || game.length > 60) {
+        return json({ success: false, message: "Enter a valid tournament name and game" }, 400);
+      }
+
+      if (!["upcoming", "live", "completed"].includes(status)) {
+        return json({ success: false, message: "Invalid tournament status" }, 400);
+      }
+
+      if (!allowedStages.includes(stage)) {
+        return json({ success: false, message: "Invalid tournament stage" }, 400);
+      }
+
+      const result = await env.DB.prepare(`
+        INSERT INTO tournaments (name, game, status, current_stage)
+        VALUES (?, ?, ?, ?)
+      `).bind(name, game, status, stage).run();
+
+      return json({
+        success: true,
+        message: "Tournament created successfully",
+        id: result.meta?.last_row_id
+      });
+    }
+
+    // CREATE MATCH
+    if (action === "create_match") {
+      const tournamentId = Number(data.tournament_id);
+      const matchNumber = Number(data.match_number);
+      const player1Id = Number(data.player1_id);
+      const player2Id = Number(data.player2_id);
+      const roundName = String(data.round_name || "").trim();
+      const matchDate = String(data.match_date || "").trim();
+
+      if (
+        !Number.isInteger(tournamentId) || tournamentId < 1 ||
+        !Number.isInteger(matchNumber) || matchNumber < 1 ||
+        !Number.isInteger(player1Id) || player1Id < 1 ||
+        !Number.isInteger(player2Id) || player2Id < 1 ||
+        player1Id === player2Id ||
+        !roundName || roundName.length > 50
+      ) {
+        return json({ success: false, message: "Check the match details" }, 400);
+      }
+
+      const tournament = await env.DB.prepare(
+        "SELECT id FROM tournaments WHERE id = ?"
+      ).bind(tournamentId).first();
+
+      if (!tournament) {
+        return json({ success: false, message: "Tournament not found" }, 404);
+      }
+
+      const players = await env.DB.prepare(`
+        SELECT id FROM players WHERE id IN (?, ?)
+      `).bind(player1Id, player2Id).all();
+
+      if ((players.results || []).length !== 2) {
+        return json({ success: false, message: "One or both players not found" }, 404);
+      }
+
+      const result = await env.DB.prepare(`
+        INSERT INTO matches (
+          tournament_id, round_name, match_number,
+          player1_id, player2_id, match_date
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+      `).bind(
+        tournamentId,
+        roundName,
+        matchNumber,
+        player1Id,
+        player2Id,
+        matchDate || null
+      ).run();
+
+      await Promise.all([
+        env.DB.prepare(`
+          INSERT OR IGNORE INTO tournament_players (tournament_id, player_id)
+          VALUES (?, ?)
+        `).bind(tournamentId, player1Id).run(),
+
+        env.DB.prepare(`
+          INSERT OR IGNORE INTO tournament_players (tournament_id, player_id)
+          VALUES (?, ?)
+        `).bind(tournamentId, player2Id).run()
+      ]);
+
+      return json({
+        success: true,
+        message: "Match created successfully",
+        id: result.meta?.last_row_id
+      });
+    }
+
+    // SAVE MATCH RESULT
+    if (action === "save_result") {
+      const matchId = Number(data.match_id);
+      const score1 = Number(data.score1);
+      const score2 = Number(data.score2);
+
+      if (
+        !Number.isInteger(matchId) || matchId < 1 ||
+        !Number.isInteger(score1) || score1 < 0 ||
+        !Number.isInteger(score2) || score2 < 0 ||
+        score1 === score2
+      ) {
+        return json({
+          success: false,
+          message: "Enter valid scores. A match cannot end in a tie."
+        }, 400);
+      }
+
+      const match = await env.DB.prepare(`
+        SELECT * FROM matches WHERE id = ?
+      `).bind(matchId).first();
+
+      if (!match) {
+        return json({ success: false, message: "Match not found" }, 404);
+      }
+
+      if (!match.player1_id || !match.player2_id) {
+        return json({ success: false, message: "Both players must be assigned first" }, 400);
+      }
+
+      const winnerId = score1 > score2
+        ? match.player1_id
+        : match.player2_id;
+
+      await env.DB.prepare(`
+        UPDATE matches
+        SET score1 = ?, score2 = ?, winner_id = ?, status = 'completed'
+        WHERE id = ?
+      `).bind(score1, score2, winnerId, matchId).run();
+
+      // Advance winner if the next match is linked.
+      if (match.next_match_id && [1, 2].includes(Number(match.next_slot))) {
+        const nextMatch = await env.DB.prepare(`
+          SELECT id FROM matches
+          WHERE id = ? AND tournament_id = ?
+        `).bind(match.next_match_id, match.tournament_id).first();
+
+        if (nextMatch) {
+          if (Number(match.next_slot) === 1) {
+            await env.DB.prepare(`
+              UPDATE matches SET player1_id = ? WHERE id = ?
+            `).bind(winnerId, nextMatch.id).run();
+          } else {
+            await env.DB.prepare(`
+              UPDATE matches SET player2_id = ? WHERE id = ?
+            `).bind(winnerId, nextMatch.id).run();
+          }
+        }
+      }
+
+      return json({
+        success: true,
+        message: "Match result saved successfully",
+        winner_id: winnerId
+      });
+    }
+
+    return json({ success: false, message: "Unknown action" }, 400);
+
+  } catch (error) {
+    console.error("Manage API error:", error);
+    return json({ success: false, message: "Something went wrong. Please try again." }, 500);
+  }
+}
