@@ -1,2 +1,309 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HITMAN ARENA · Admin Preview</title><style>
-*{box-sizing:border-box}body{margin:0;background:#090a0d;color:#f5f6f8;font-family:Arial,sans-serif}.wrap{max-width:900px;margin:auto;padding:28px 18px}.head{display:flex;align-items:center;gap:12px;border-bottom:1px solid #292d35;padding-bottom:18px}.head img{width:48px;height:48px;border-radius:50%}h1{font-size:23px;margin:0}.muted{color:#9da2ad;font-size:13px}.panel{background:#14171d;border:1px solid #292d35;padding:20px;margin-top:20px}label{display:block;font-size:12px;color:#aeb2bb;margin:12px 0 6px}input,select{width:100%;padding:12px;background:#0b0d11;border:1px solid #343943;color:white;border-radius:5px}button{margin-top:16px;background:#f0222d;color:white;border:0;padding:12px 18px;font-weight:bold;cursor:pointer}.notice{color:#ffb6bb;font-size:12px;line-height:1.6}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}</style></head><body><div class="wrap"><div class="head"><img src="assets/hitman-logo.png"><div><h1>HITMAN ARENA · ADMIN</h1><div class="muted">Management preview</div></div></div><div class="panel"><h2>Create tournament</h2><p class="notice">This is a front-end preview only. Secure admin login, database saving, registration and automatic bracket generation will be connected in the next development phase.</p><label>Tournament name</label><input placeholder="e.g. TEKKEN 8 CHAMPIONSHIP"><div class="row"><div><label>Game</label><input placeholder="Tekken 8"></div><div><label>Platform</label><input placeholder="PS5"></div></div><div class="row"><div><label>Entry fee (₹)</label><input type="number" placeholder="200"></div><div><label>Prize pool (₹)</label><input type="number" placeholder="1100"></div></div><label>Tournament format</label><select><option>Knockout</option><option>Double elimination</option><option>Group + knockout</option><option>League</option></select><button onclick="alert('Preview only — database and secure admin login are not connected yet.')">SAVE TOURNAMENT (PREVIEW)</button></div><p class="muted"><a href="index.html" style="color:#f0222d">← View public website</a></p></div></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090a0d">
+<title>HITMAN ARENA | Admin Dashboard</title>
+
+<style>
+:root{
+--bg:#090a0d;--panel:#121419;--red:#f0222d;
+--white:#f5f6f8;--muted:#9da2ad;--line:#292d35;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+.wrap{width:min(1100px,94%);margin:auto;padding:25px 0 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.08em}
+.brand img{width:52px;height:52px;object-fit:contain;mix-blend-mode:screen}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+h1{font-size:21px;margin:0}
+h2{font-size:23px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.panel{background:var(--panel);border:1px solid var(--line);padding:22px;margin-top:22px}
+label{display:block;font-size:11px;font-weight:bold;letter-spacing:.12em;color:#c6c9d0;margin:16px 0 8px}
+input{width:100%;padding:14px;background:#090a0d;border:1px solid #343943;color:white;font-size:15px;outline:none}
+input:focus{border-color:var(--red)}
+button{border:0;background:var(--red);color:white;padding:12px 16px;font-weight:900;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.secondary{background:#343943}
+.reject{background:#542027}
+.hidden{display:none!important}
+.message{font-size:13px;line-height:1.6;margin-top:14px}
+.error{color:#ff7880}
+.success{color:#6ee7a0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.stat{background:#090a0d;border:1px solid var(--line);padding:16px}
+.stat strong{display:block;font-size:26px}
+.stat span{font-size:10px;color:var(--muted);letter-spacing:.12em}
+.table-wrap{overflow-x:auto;margin-top:20px}
+table{width:100%;border-collapse:collapse;min-width:760px;font-size:13px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line)}
+th{font-size:10px;color:var(--muted);letter-spacing:.1em}
+.pill{display:inline-block;padding:5px 8px;font-size:10px;font-weight:bold;text-transform:uppercase}
+.pending{background:#443819;color:#ffd36e}
+.approved{background:#153b2b;color:#6ee7a0}
+.rejected{background:#481d22;color:#ff8b91}
+.actions{display:flex;gap:7px}
+.actions button{padding:8px 10px;font-size:10px}
+.top-actions{display:flex;gap:10px;align-items:center}
+a{color:#ff6870;text-decoration:none}
+@media(max-width:600px){
+.wrap{padding-top:16px}.panel{padding:16px}
+.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:21px}
+.brand img{width:42px;height:42px}h1{font-size:17px}
+.top-actions button{padding:9px;font-size:10px}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header>
+<a class="brand" href="index.html">
+<img src="assets/hitman-logo.png" alt="HITMAN">
+<div>HITMAN ARENA<small>PRIVATE ADMIN DASHBOARD</small></div>
+</a>
+<div class="top-actions">
+<a href="index.html">PUBLIC WEBSITE ↗</a>
+<button id="logoutButton" class="secondary hidden">LOG OUT</button>
+</div>
+</header>
+
+<section id="loginPanel" class="panel">
+<h2>Admin Login</h2>
+<p class="muted">Sign in to manage HITMAN ARENA registrations.</p>
+
+<form id="loginForm">
+<label for="password">ADMIN PASSWORD</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button id="loginButton" type="submit">SECURE LOGIN ↗</button>
+</form>
+
+<div id="loginMessage" class="message" role="status" aria-live="polite"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2>Player Registrations</h2>
+<p class="muted">TEKKEN 8 CHAMPIONSHIP · All dates and times in IST.</p>
+
+<div class="stats">
+<div class="stat"><strong id="totalCount">0</strong><span>TOTAL PLAYERS</span></div>
+<div class="stat"><strong id="pendingCount">0</strong><span>PENDING</span></div>
+<div class="stat"><strong id="approvedCount">0</strong><span>APPROVED</span></div>
+</div>
+
+<div id="dashboardMessage" class="message" role="status" aria-live="polite"></div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>PLAYER</th>
+<th>MOBILE</th>
+<th>GAME ID</th>
+<th>PLATFORM</th>
+<th>SUBMITTED (IST)</th>
+<th>STATUS</th>
+<th>ACTION</th>
+</tr>
+</thead>
+<tbody id="registrationRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<p class="muted" style="margin-top:24px">HITMAN ARENA · BY HITMAN GAMING ZONE</p>
+</div>
+
+<script>
+const loginPanel=document.getElementById("loginPanel");
+const dashboard=document.getElementById("dashboard");
+const loginForm=document.getElementById("loginForm");
+const loginButton=document.getElementById("loginButton");
+const loginMessage=document.getElementById("loginMessage");
+const dashboardMessage=document.getElementById("dashboardMessage");
+const logoutButton=document.getElementById("logoutButton");
+const rows=document.getElementById("registrationRows");
+
+function showDashboard(show){
+ loginPanel.classList.toggle("hidden",show);
+ dashboard.classList.toggle("hidden",!show);
+ logoutButton.classList.toggle("hidden",!show);
+}
+
+function showMessage(element,text,type){
+ element.textContent=text;
+ element.className="message "+(type||"");
+}
+
+async function loadRegistrations(){
+ const response=await fetch("/api/admin/registrations",{
+ credentials:"same-origin"
+ });
+
+ if(response.status===401){
+  showDashboard(false);
+  return;
+ }
+
+ const data=await response.json();
+
+ if(!response.ok){
+  throw new Error(data.message||"Could not load registrations.");
+ }
+
+ showDashboard(true);
+ renderRows(data.registrations||[]);
+}
+
+function renderRows(items){
+ document.getElementById("totalCount").textContent=items.length;
+ document.getElementById("pendingCount").textContent=
+  items.filter(x=>x.status==="pending").length;
+ document.getElementById("approvedCount").textContent=
+  items.filter(x=>x.status==="approved").length;
+
+ rows.replaceChildren();
+
+ if(!items.length){
+  const tr=document.createElement("tr");
+  const td=document.createElement("td");
+  td.colSpan=7;
+  td.textContent="No registrations found.";
+  tr.append(td);
+  rows.append(tr);
+  return;
+ }
+
+ items.forEach(item=>{
+  const tr=document.createElement("tr");
+
+  [
+   item.full_name,
+   item.mobile_number,
+   item.game_id,
+   item.platform,
+   item.created_at_ist
+  ].forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value??"—";
+   tr.append(td);
+  });
+
+  const statusTd=document.createElement("td");
+  const pill=document.createElement("span");
+  pill.className="pill "+item.status;
+  pill.textContent=item.status;
+  statusTd.append(pill);
+  tr.append(statusTd);
+
+  const actionTd=document.createElement("td");
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  if(item.status!=="approved"){
+   const approve=document.createElement("button");
+   approve.textContent="APPROVE";
+   approve.addEventListener("click",()=>updateStatus(item.id,"approved"));
+   actions.append(approve);
+  }
+
+  if(item.status!=="rejected"){
+   const reject=document.createElement("button");
+   reject.textContent="REJECT";
+   reject.className="reject";
+   reject.addEventListener("click",()=>updateStatus(item.id,"rejected"));
+   actions.append(reject);
+  }
+
+  if(item.status!=="pending"){
+   const reset=document.createElement("button");
+   reset.textContent="RESET";
+   reset.className="secondary";
+   reset.addEventListener("click",()=>updateStatus(item.id,"pending"));
+   actions.append(reset);
+  }
+
+  actionTd.append(actions);
+  tr.append(actionTd);
+  rows.append(tr);
+ });
+}
+
+async function updateStatus(id,status){
+ if(!confirm("Change this player's status to "+status.toUpperCase()+"?"))return;
+
+ showMessage(dashboardMessage,"Updating registration…","");
+
+ try{
+  const response=await fetch("/api/admin/update-status",{
+   method:"POST",
+   credentials:"same-origin",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({id,status})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok)throw new Error(data.message||"Update failed.");
+
+  showMessage(dashboardMessage,"Registration status updated.","success");
+  await loadRegistrations();
+
+ }catch(error){
+  showMessage(dashboardMessage,error.message,"error");
+ }
+}
+
+loginForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+ loginButton.disabled=true;
+
+ showMessage(loginMessage,"Checking login…","");
+
+ try{
+  const response=await fetch("/api/admin/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    password:document.getElementById("password").value
+   })
+  });
+
+  const data=await response.json();
+
+  if(!response.ok)throw new Error(data.message||"Login failed.");
+
+  document.getElementById("password").value="";
+  showMessage(loginMessage,"Login successful.","success");
+  await loadRegistrations();
+
+ }catch(error){
+  showMessage(loginMessage,error.message,"error");
+ }finally{
+  loginButton.disabled=false;
+ }
+});
+
+logoutButton.addEventListener("click",async()=>{
+ await fetch("/api/admin/logout",{
+  method:"POST",
+  credentials:"same-origin"
+ });
+
+ showDashboard(false);
+ showMessage(loginMessage,"You have been logged out.","success");
+});
+
+loadRegistrations().catch(error=>{
+ showMessage(loginMessage,error.message,"error");
+});
+</script>
+</body>
+</html>
