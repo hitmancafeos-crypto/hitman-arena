@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0d">
+<title>Tournament Bracket | HITMAN ARENA</title>
+<style>
+:root{
+  --bg:#090a0d;
+  --panel:#121419;
+  --panel2:#191d24;
+  --red:#ef2633;
+  --gold:#d9b45b;
+  --white:#f5f6f8;
+  --muted:#9299a6;
+  --line:#292d35;
+  --green:#42d99b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1200px,94%);margin:auto}
+header{
+  border-bottom:1px solid var(--line);
+  background:#0d0f13;
+}
+.header{
+  min-height:76px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+.brand{
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+.brand span{
+  display:block;
+  font-size:9px;
+  color:var(--gold);
+  margin-top:5px;
+  letter-spacing:3px;
+}
+.back{
+  font-size:10px;
+  font-weight:bold;
+  color:#ddd;
+  border:1px solid var(--line);
+  padding:11px 14px;
+}
+.hero{
+  padding:48px 0 25px;
+}
+.eyebrow{
+  color:var(--red);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:3px;
+}
+h1{
+  font-size:clamp(32px,6vw,58px);
+  margin:13px 0 8px;
+  letter-spacing:-2px;
+}
+.subtitle{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+.tournament{
+  margin-top:25px;
+  padding:20px;
+  border:1px solid var(--line);
+  background:linear-gradient(120deg,#191d24,#101217);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+.tournament h2{
+  font-size:19px;
+  margin:0 0 7px;
+}
+.tournament p{
+  margin:0;
+  font-size:11px;
+  color:var(--muted);
+}
+.status{
+  font-size:9px;
+  font-weight:bold;
+  padding:8px 11px;
+  text-transform:uppercase;
+  background:#292d35;
+  color:#ddd;
+}
+.status.live{background:#4a191e;color:#ff858b}
+.status.completed{background:#153a2d;color:#64e7ae}
+.status.upcoming{background:#39301a;color:#e8c56d}
+.section-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:35px 0 15px;
+  gap:12px;
+}
+.section-title h2{
+  margin:0;
+  font-size:15px;
+  letter-spacing:1px;
+}
+.section-title span{
+  font-size:9px;
+  color:var(--muted);
+}
+.champion{
+  display:none;
+  text-align:center;
+  padding:28px 15px;
+  margin:25px 0;
+  border:1px solid #8d7135;
+  background:radial-gradient(ellipse at center,#382b13,#15120c 70%);
+}
+.champion.show{display:block}
+.champion .crown{font-size:35px}
+.champion small{
+  display:block;
+  color:var(--gold);
+  letter-spacing:3px;
+  font-size:9px;
+  font-weight:bold;
+  margin:10px 0;
+}
+.champion h2{
+  font-size:28px;
+  margin:0;
+}
+.champion p{
+  color:var(--muted);
+  font-size:11px;
+}
+.bracket{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(210px,1fr));
+  gap:13px;
+  overflow-x:auto;
+  padding:4px 2px 20px;
+  align-items:start;
+}
+.round{
+  min-width:0;
+}
+.round-heading{
+  font-size:10px;
+  color:var(--gold);
+  letter-spacing:2px;
+  font-weight:900;
+  padding:13px 11px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:12px;
+}
+.match{
+  background:var(--panel);
+  border:1px solid var(--line);
+  margin-bottom:13px;
+  padding:12px;
+}
+.match-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+}
+.match-head small{
+  color:var(--muted);
+  font-size:9px;
+}
+.match-status{
+  font-size:8px;
+  font-weight:bold;
+  padding:5px 7px;
+  background:#292d35;
+  text-transform:uppercase;
+}
+.match-status.live{background:#4a191e;color:#ff858b}
+.match-status.completed{background:#153a2d;color:#64e7ae}
+.match-status.upcoming{background:#39301a;color:#e8c56d}
+.player{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:48px;
+  padding:7px;
+  background:#0c0e12;
+  border:1px solid #252932;
+  margin-top:5px;
+}
+.player.winner{
+  border-color:#39765d;
+  background:#10251d;
+}
+.player.loser{opacity:.55}
+.avatar{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  overflow:hidden;
+  flex-shrink:0;
+  background:#292d35;
+  display:grid;
+  place-items:center;
+  color:var(--gold);
+  font-weight:bold;
+  font-size:11px;
+}
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.player-name{
+  flex:1;
+  min-width:0;
+  font-size:10px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+.player-label{
+  font-size:8px;
+  color:var(--green);
+  font-weight:bold;
+}
+.vs{
+  text-align:center;
+  color:var(--red);
+  font-size:8px;
+  font-weight:bold;
+  margin:5px;
+}
+.empty{
+  border:1px dashed #343943;
+  padding:30px 15px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+}
+.loading{
+  padding:35px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+}
+footer{
+  border-top:1px solid var(--line);
+  padding:25px 0;
+  margin-top:30px;
+  color:var(--muted);
+  font-size:10px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+@media(max-width:700px){
+  .hero{padding-top:32px}
+  .bracket{
+    grid-template-columns:repeat(5,230px);
+  }
+  .tournament{padding:15px}
+  footer{line-height:1.8}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header">
+    <a class="brand" href="index.html">
+      HITMAN ARENA
+      <span>PLAY · COMPETE · WIN</span>
+    </a>
+    <a class="back" href="index.html">← HOME</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">THE ROAD TO GLORY</div>
+    <h1>TOURNAMENT <span style="color:var(--red)">BRACKET.</span></h1>
+    <div class="subtitle">
+      Follow every matchup, every victory and every step towards the championship.
+    </div>
+
+    <div class="tournament">
+      <div>
+        <h2 id="tournamentName">Loading tournament...</h2>
+        <p id="tournamentGame">HITMAN ARENA COMPETITION</p>
+      </div>
+      <span id="tournamentStatus" class="status">LOADING</span>
+    </div>
+  </section>
+
+  <section id="champion" class="champion">
+    <div class="crown">🏆</div>
+    <small>TOURNAMENT CHAMPION</small>
+    <h2 id="championName">Champion</h2>
+    <p id="championText">The winner of the final</p>
+  </section>
+
+  <div class="section-title">
+    <h2>CHAMPIONSHIP BRACKET</h2>
+    <span id="matchCount">0 MATCHES</span>
+  </div>
+
+  <div id="bracket" class="bracket">
+    <div class="loading">Loading tournament bracket...</div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <div>© <span id="year"></span> HITMAN ARENA</div>
+  <div>BY HITMAN GAMING ZONE</div>
+</footer>
+
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+
+const roundOrder=[
+  "Round of 16",
+  "Round 1",
+  "Quarter Final",
+  "Semi Final",
+  "Final"
+];
+
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function playerCard(name,avatar,id,winnerId,loser){
+  if(!id){
+    return `
+      <div class="player">
+        <div class="avatar">?</div>
+        <div class="player-name">TBD</div>
+      </div>`;
+  }
+
+  const isWinner=Number(winnerId)===Number(id);
+  const isLoser=loser && Number(winnerId)!==Number(id);
+  const initials=safe((name||"P").trim().charAt(0).toUpperCase());
+
+  return `
+    <div class="player ${isWinner?"winner":""} ${isLoser?"loser":""}">
+      <div class="avatar">
+        ${avatar
+          ? `<img src="${safe(avatar)}" alt="" onerror="this.style.display='none'">`
+          : initials}
+      </div>
+      <div class="player-name">${safe(name||"Player")}</div>
+      ${isWinner?'<span class="player-label">WINNER</span>':""}
+      ${isLoser?'<span class="player-label">OUT</span>':""}
+    </div>`;
+}
+
+function matchCard(m){
+  const status=safe(m.status||"upcoming").toLowerCase();
+  const p1=playerCard(
+    m.player1_name,m.player1_avatar,m.player1_id,
+    m.winner_id,status==="completed"
+  );
+  const p2=playerCard(
+    m.player2_name,m.player2_avatar,m.player2_id,
+    m.winner_id,status==="completed"
+  );
+
+  return `
+    <article class="match">
+      <div class="match-head">
+        <small>MATCH ${safe(m.match_number)}</small>
+        <span class="match-status ${status}">${safe(status)}</span>
+      </div>
+      ${p1}
+      <div class="vs">VS</div>
+      ${p2}
+    </article>`;
+}
+
+function render(data){
+  const tournament=data.tournament;
+  const matches=data.matches||[];
+
+  if(!tournament){
+    document.getElementById("tournamentName").textContent="No tournament available";
+    document.getElementById("tournamentGame").textContent="A tournament will appear here when created by the admin.";
+    document.getElementById("tournamentStatus").textContent="NO EVENT";
+    document.getElementById("bracket").innerHTML=
+      '<div class="empty">No tournament has been created yet.</div>';
+    return;
+  }
+
+  document.getElementById("tournamentName").textContent=tournament.name;
+  document.getElementById("tournamentGame").textContent=tournament.game;
+  const status=document.getElementById("tournamentStatus");
+  status.textContent=tournament.status;
+  status.className="status "+tournament.status;
+
+  document.getElementById("matchCount").textContent=
+    matches.length+" MATCHES";
+
+  const finalMatch=matches.find(m=>m.round_name==="Final" && m.status==="completed" && m.winner_name);
+
+  if(finalMatch){
+    document.getElementById("championName").textContent=finalMatch.winner_name;
+    document.getElementById("championText").textContent=tournament.name;
+    document.getElementById("champion").classList.add("show");
+  }
+
+  if(!matches.length){
+    document.getElementById("bracket").innerHTML=
+      '<div class="empty">No matches have been created for this tournament yet.</div>';
+    return;
+  }
+
+  const groups={};
+  matches.forEach(m=>{
+    if(!groups[m.round_name])groups[m.round_name]=[];
+    groups[m.round_name].push(m);
+  });
+
+  const stages=[
+    ...roundOrder.filter(r=>groups[r]),
+    ...Object.keys(groups).filter(r=>!roundOrder.includes(r))
+  ];
+
+  document.getElementById("bracket").innerHTML=stages.map(round=>`
+    <section class="round">
+      <div class="round-heading">${safe(round).toUpperCase()}</div>
+      ${groups[round]
+        .map(matchCard)
+        .join("")}
+    </section>
+  `).join("");
+}
+
+async function loadBracket(){
+  try{
+    const response=await fetch("/api/bracket",{
+      cache:"no-store"
+    });
+    const data=await response.json();
+
+    if(!response.ok || !data.success){
+      throw new Error(data.message||"Unable to load bracket");
+    }
+
+    render(data);
+  }catch(error){
+    document.getElementById("bracket").innerHTML=
+      '<div class="empty">Unable to load bracket.<br>Please refresh the page.</div>';
+    console.error(error);
+  }
+}
+
+loadBracket();
+setInterval(loadBracket,30000);
+</script>
+
+</body>
+</html>
