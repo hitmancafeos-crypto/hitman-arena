@@ -10,6 +10,16 @@ const allowedStages = [
   "Completed"
 ];
 
+function validUrl(value) {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol);
+  } catch {
+    return false;
+  }
+}
+
 export async function onRequest({ request, env }) {
   if (!await isAdminRequest(request, env)) {
     return json({ success: false, message: "Unauthorized" }, 401);
@@ -48,29 +58,134 @@ export async function onRequest({ request, env }) {
       const name = String(data.display_name || "").trim();
       const gamerTag = String(data.gamer_tag || "").trim();
       const avatar = String(data.avatar_url || "").trim();
+      const instagram = String(data.instagram_url || "").trim();
 
       if (!name || name.length > 80) {
         return json({ success: false, message: "Enter a valid player name" }, 400);
       }
 
-      if (avatar) {
-        try {
-          const url = new URL(avatar);
-          if (!["http:", "https:"].includes(url.protocol)) throw new Error();
-        } catch {
-          return json({ success: false, message: "Enter a valid photo URL" }, 400);
-        }
+      if (!validUrl(avatar)) {
+        return json({ success: false, message: "Enter a valid photo URL" }, 400);
+      }
+
+      if (!validUrl(instagram)) {
+        return json({ success: false, message: "Enter a valid Instagram profile URL" }, 400);
       }
 
       const result = await env.DB.prepare(`
-        INSERT INTO players (display_name, gamer_tag, avatar_url)
-        VALUES (?, ?, ?)
-      `).bind(name, gamerTag || null, avatar || null).run();
+        INSERT INTO players (
+          display_name, gamer_tag, avatar_url, instagram_url
+        )
+        VALUES (?, ?, ?, ?)
+      `).bind(
+        name,
+        gamerTag || null,
+        avatar || null,
+        instagram || null
+      ).run();
 
       return json({
         success: true,
         message: "Player added successfully",
         id: result.meta?.last_row_id
+      });
+    }
+
+    // UPDATE PLAYER
+    if (action === "update_player") {
+      const playerId = Number(data.player_id);
+      const name = String(data.display_name || "").trim();
+      const gamerTag = String(data.gamer_tag || "").trim();
+      const avatar = String(data.avatar_url || "").trim();
+      const instagram = String(data.instagram_url || "").trim();
+
+      if (!Number.isInteger(playerId) || playerId < 1) {
+        return json({ success: false, message: "Invalid player" }, 400);
+      }
+
+      if (!name || name.length > 80) {
+        return json({ success: false, message: "Enter a valid player name" }, 400);
+      }
+
+      if (!validUrl(avatar)) {
+        return json({ success: false, message: "Enter a valid photo URL" }, 400);
+      }
+
+      if (!validUrl(instagram)) {
+        return json({ success: false, message: "Enter a valid Instagram profile URL" }, 400);
+      }
+
+      const player = await env.DB.prepare(
+        "SELECT id FROM players WHERE id = ?"
+      ).bind(playerId).first();
+
+      if (!player) {
+        return json({ success: false, message: "Player not found" }, 404);
+      }
+
+      await env.DB.prepare(`
+        UPDATE players
+        SET display_name = ?,
+            gamer_tag = ?,
+            avatar_url = ?,
+            instagram_url = ?
+        WHERE id = ?
+      `).bind(
+        name,
+        gamerTag || null,
+        avatar || null,
+        instagram || null,
+        playerId
+      ).run();
+
+      return json({
+        success: true,
+        message: "Player updated successfully"
+      });
+    }
+
+    // DELETE PLAYER
+    if (action === "delete_player") {
+      const playerId = Number(data.player_id);
+
+      if (!Number.isInteger(playerId) || playerId < 1) {
+        return json({ success: false, message: "Invalid player" }, 400);
+      }
+
+      const player = await env.DB.prepare(
+        "SELECT id FROM players WHERE id = ?"
+      ).bind(playerId).first();
+
+      if (!player) {
+        return json({ success: false, message: "Player not found" }, 404);
+      }
+
+      const linkedMatch = await env.DB.prepare(`
+        SELECT id FROM matches
+        WHERE player1_id = ?
+           OR player2_id = ?
+           OR winner_id = ?
+        LIMIT 1
+      `).bind(playerId, playerId, playerId).first();
+
+      if (linkedMatch) {
+        return json({
+          success: false,
+          message: "This player is linked to an existing match and cannot be deleted."
+        }, 400);
+      }
+
+      await env.DB.prepare(
+        "DELETE FROM tournament_players WHERE player_id = ?"
+      ).bind(playerId).run();
+
+      await env.DB.prepare(
+        "DELETE FROM players WHERE id = ?"
+      ).bind(playerId).run();
+
+      return json({
+        success: true,
+        message: "Player deleted successfully"
       });
     }
 
@@ -80,6 +195,7 @@ export async function onRequest({ request, env }) {
       const game = String(data.game || "").trim();
       const status = String(data.status || "upcoming");
       const stage = String(data.current_stage || "Round 1");
+      const poster = String(data.poster_url || "").trim();
 
       if (!name || !game || name.length > 100 || game.length > 60) {
         return json({ success: false, message: "Enter a valid tournament name and game" }, 400);
@@ -93,10 +209,22 @@ export async function onRequest({ request, env }) {
         return json({ success: false, message: "Invalid tournament stage" }, 400);
       }
 
+      if (!validUrl(poster)) {
+        return json({ success: false, message: "Enter a valid poster image URL" }, 400);
+      }
+
       const result = await env.DB.prepare(`
-        INSERT INTO tournaments (name, game, status, current_stage)
-        VALUES (?, ?, ?, ?)
-      `).bind(name, game, status, stage).run();
+        INSERT INTO tournaments (
+          name, game, status, current_stage, poster_url
+        )
+        VALUES (?, ?, ?, ?, ?)
+      `).bind(
+        name,
+        game,
+        status,
+        stage,
+        poster || null
+      ).run();
 
       return json({
         success: true,
