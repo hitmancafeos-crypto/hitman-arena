@@ -10,8 +10,7 @@
 :root{--bg:#090a0d;--panel:#121419;--red:#ef2633;--gold:#d9b45b;--white:#f5f6f8;--muted:#9299a6;--line:#292d35;--green:#42d99b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-button,input,select{font:inherit}
-button{cursor:pointer}
+button,input,select{font:inherit}button{cursor:pointer}
 .hidden{display:none!important}
 .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at top,#291216,#090a0d 60%)}
 .login-box{width:min(420px,100%);padding:30px;background:var(--panel);border:1px solid var(--line)}
@@ -25,8 +24,7 @@ button{cursor:pointer}
 .sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:#0d0f13;border-right:1px solid var(--line);padding:20px 14px;z-index:5}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px;border-bottom:1px solid var(--line);color:white;text-decoration:none}
 .brand img{width:42px;height:42px;object-fit:contain}
-.brand strong{font-size:13px}
-.brand small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+.brand strong{font-size:13px}.brand small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
 .nav-title{color:#707784;font-size:9px;font-weight:bold;letter-spacing:2px;margin:25px 10px 10px}
 .nav button{width:100%;display:flex;gap:12px;align-items:center;background:transparent;border:0;color:#aeb4bf;padding:13px 12px;text-align:left;font-size:12px;font-weight:bold;margin:3px 0;border-radius:4px}
 .nav button.active{color:white;background:#291519;border-left:3px solid var(--red)}
@@ -48,24 +46,20 @@ button{cursor:pointer}
 .stat,.card{background:var(--panel);border:1px solid var(--line);padding:18px;margin-bottom:15px;min-width:0}
 .stat-label{color:var(--muted);font-size:9px;letter-spacing:1px;font-weight:bold}
 .stat-value{font-size:29px;font-weight:900;margin-top:12px}
-.stat-note{font-size:10px;color:var(--gold);margin-top:6px}
 .grid-two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
 .card-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
 .card-title h3{font-size:12px;margin:0}
 .card-title span{font-size:9px;color:var(--muted)}
 .empty{padding:25px 12px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed #343943}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}
-.field{margin-bottom:14px;min-width:0}
-.field.full{grid-column:1/-1}
+.field{margin-bottom:14px;min-width:0}.field.full{grid-column:1/-1}
 label{display:block;color:#aeb4bf;font-size:9px;font-weight:bold;letter-spacing:1px;margin-bottom:8px}
 input,select{width:100%;padding:12px;background:#090b0f;border:1px solid #343943;color:white;outline:none;border-radius:2px;font-size:12px;min-width:0}
 input:focus,select:focus{border-color:var(--red)}
 select option{background:#121419}
 .btn{border:0;background:var(--red);color:white;padding:12px 16px;font-size:10px;font-weight:900;letter-spacing:1px}
-.btn.secondary{background:#303640}
-.btn.delete{background:#7e2028}
-.btn:disabled{opacity:.5}
-.message{font-size:11px;margin-top:12px;line-height:1.6}
+.btn.secondary{background:#303640}.btn.delete{background:#7e2028}.btn:disabled{opacity:.5;cursor:wait}
+.message{font-size:11px;margin-top:12px;line-height:1.6;white-space:pre-wrap}
 .message.error{color:#ff777e}.message.success{color:var(--green)}
 .player-list,.match-list{display:grid;gap:10px}
 .player-item{display:flex;align-items:center;gap:12px;background:#0d0f13;border:1px solid var(--line);padding:12px;flex-wrap:wrap}
@@ -76,8 +70,7 @@ select option{background:#121419}
 .player-info small{font-size:10px;color:var(--muted);display:block;margin-top:5px;overflow-wrap:anywhere}
 .player-actions{display:flex;gap:8px;flex-shrink:0}
 .small-btn{border:0;padding:10px 13px;font-size:10px;font-weight:bold;color:white;background:#303640}
-.small-btn.edit{background:#8b6825}
-.small-btn.delete{background:#8e2029}
+.small-btn.edit{background:#8b6825}.small-btn.delete{background:#8e2029}
 .match{background:#0d0f13;border:1px solid var(--line);padding:14px}
 .match-top,.match-bottom{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 .match-top{margin-bottom:13px}
@@ -96,10 +89,6 @@ select option{background:#121419}
 .winner-info{color:var(--green);font-size:11px;font-weight:bold}
 .loser-info{color:var(--muted);font-size:10px}
 .poster{width:90px;height:60px;object-fit:cover;border:1px solid var(--line);margin-right:10px;vertical-align:middle}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:500px}
-th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:11px}
-th{color:var(--muted);font-size:9px}
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-two{grid-template-columns:1fr}}
 @media(max-width:650px){
 .sidebar{top:auto;bottom:0;left:0;right:0;width:100%;height:65px;padding:4px;border-right:0;border-top:1px solid var(--line);background:#0c0e12}
@@ -134,7 +123,7 @@ th{color:var(--muted);font-size:9px}
 <div class="field"><label>ADMIN PASSWORD</label><input id="password" type="password" autocomplete="current-password" required></div>
 <button class="btn" id="loginButton" type="submit">SECURE LOGIN ↗</button>
 </form>
-<div id="loginMessage" class="message"></div>
+<div id="loginMessage" class="message" role="status"></div>
 </div>
 </section>
 
@@ -157,7 +146,7 @@ th{color:var(--muted);font-size:9px}
 <div class="content">
 
 <section class="page active" id="page-overview">
-<div class="page-heading"><div><div class="eyebrow">COMMAND CENTER</div><h2>Overview</h2><p>Tournament activity at a glance.</p></div><button class="btn secondary" onclick="refreshData()">↻ REFRESH</button></div>
+<div class="page-heading"><div><div class="eyebrow">COMMAND CENTER</div><h2>Overview</h2><p>Tournament activity at a glance.</p></div><button class="btn secondary" id="refreshButton">↻ REFRESH</button></div>
 <div class="stats">
 <div class="stat"><div class="stat-label">TOTAL PLAYERS</div><div class="stat-value" id="statPlayers">0</div></div>
 <div class="stat"><div class="stat-label">TOURNAMENTS</div><div class="stat-value" id="statTournaments">0</div></div>
@@ -186,7 +175,7 @@ th{color:var(--muted);font-size:9px}
 </form>
 <div id="playerMessage" class="message"></div>
 </div>
-<div class="card"><div class="card-title"><h3>ALL PLAYERS</h3><span id="playerTotal">0 PLAYERS</span></div><div id="allPlayers" class="player-list"><div class="empty">Loading players...</div></div></div>
+<div class="card"><div class="card-title"><h3>ALL PLAYERS</h3><span id="playerTotal">0 PLAYERS</span></div><div id="allPlayers" class="player-list"></div></div>
 </section>
 
 <section class="page" id="page-tournaments">
@@ -238,57 +227,344 @@ th{color:var(--muted);font-size:9px}
 </div>
 
 <script>
+"use strict";
+
 const $=id=>document.getElementById(id);
 let players=[],tournaments=[],matches=[],editingPlayerId=null;
 
-function showMessage(id,text,type="success"){
- const el=$(id);el.textContent=text;el.className="message "+type;
+function showMessage(id,message,type="success"){
+ const el=$(id);
+ if(!el)return;
+ el.textContent=message;
+ el.className="message "+type;
 }
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+async function fetchWithTimeout(url,options={},timeout=15000){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeout);
+ try{return await fetch(url,{...options,signal:controller.signal,credentials:"same-origin"})}
+ finally{clearTimeout(timer)}
+}
 async function api(url,options={}){
- const response=await fetch(url,{credentials:"same-origin",...options,headers:{...(options.body?{"Content-Type":"application/json"}:{}),...(options.headers||{})}});
- let data={};try{data=await response.json()}catch{}
- if(!response.ok||data.success===false)throw new Error(data.message||"Request failed ("+response.status+")");
+ let response;
+ try{response=await fetchWithTimeout(url,options,15000)}
+ catch(error){
+  if(error.name==="AbortError")throw new Error("Server response timeout. Please try again.");
+  throw new Error("Network error. Check your internet and try again.");
+ }
+ let data={};
+ try{data=await response.json()}
+ catch{throw new Error("Server returned an invalid response ("+response.status+").")}
+ if(!response.ok||data.success===false)throw new Error(data.message||"Request failed ("+response.status+").");
  return data;
 }
-function showDashboard(){$("loginScreen").classList.add("hidden");$("app").classList.remove("hidden")}
-function showLogin(message=""){$("app").classList.add("hidden");$("loginScreen").classList.remove("hidden");if(message)showMessage("loginMessage",message,"error")}
-
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();const b=$("loginButton");b.disabled=true;b.textContent="PLEASE WAIT...";
- try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:$("password").value})});$("password").value="";showDashboard();await refreshData()}
- catch(err){showMessage("loginMessage",err.message,"error")}
- finally{b.disabled=false;b.textContent="SECURE LOGIN ↗"}
-});
-$("logoutButton").addEventListener("click",async()=>{
- try{await api("/api/admin/logout",{method:"POST",body:JSON.stringify({})})}catch(e){}
- showLogin("You have been logged out.");
-});
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{
- document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));
- document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");$("page-"+b.dataset.page).classList.add("active");
-}));
-
-function playerName(id){const p=players.find(x=>Number(x.id)===Number(id));return p?p.display_name:"TBD"}
-function tournamentName(id){const t=tournaments.find(x=>Number(x.id)===Number(id));return t?t.name:"Tournament"}
-function statusPill(s){s=String(s||"upcoming").toLowerCase();return '<span class="pill '+escapeHTML(s)+'">'+escapeHTML(s)+'</span>'}
-
+function showDashboard(){
+ $("loginScreen").classList.add("hidden");
+ $("app").classList.remove("hidden");
+}
+function showLogin(message=""){
+ $("app").classList.add("hidden");
+ $("loginScreen").classList.remove("hidden");
+ if(message)showMessage("loginMessage",message,"error");
+}
+function playerName(id){
+ const p=players.find(x=>Number(x.id)===Number(id));
+ return p?p.display_name:"TBD";
+}
+function tournamentName(id){
+ const t=tournaments.find(x=>Number(x.id)===Number(id));
+ return t?t.name:"Tournament";
+}
+function statusPill(status){
+ const s=String(status||"upcoming").toLowerCase();
+ return '<span class="pill '+escapeHTML(s)+'">'+escapeHTML(s)+'</span>';
+}
 function playerCard(p){
  const initial=escapeHTML((p.display_name||"?").charAt(0).toUpperCase());
- const avatar=p.avatar_url?'<img src="'+escapeHTML(p.avatar_url)+'" alt="" onerror="this.style.display=\'none\'">':initial;
- const insta=p.instagram_url?'<small><a style="color:#e8bd72" target="_blank" rel="noopener" href="'+escapeHTML(p.instagram_url)+'">INSTAGRAM PROFILE ↗</a></small>':"";
- return '<div class="player-item"><div class="avatar">'+avatar+'</div><div class="player-info"><strong>'+escapeHTML(p.display_name)+'</strong><small>'+escapeHTML(p.gamer_tag||"No gamer tag")+'</small>'+insta+'</div><div class="player-actions"><button class="small-btn edit edit-player" data-id="'+Number(p.id)+'">EDIT</button><button class="small-btn delete delete-player" data-id="'+Number(p.id)+'">DELETE</button></div></div>';
+ const avatar=p.avatar_url
+  ?'<img src="'+escapeHTML(p.avatar_url)+'" alt="" onerror="this.style.display=\'none\'">'
+  :initial;
+ const insta=p.instagram_url
+  ?'<small><a style="color:#e8bd72" target="_blank" rel="noopener" href="'+escapeHTML(p.instagram_url)+'">INSTAGRAM PROFILE ↗</a></small>'
+  :"";
+ return '<div class="player-item"><div class="avatar">'+avatar+'</div><div class="player-info"><strong>'+escapeHTML(p.display_name)+'</strong><small>'+escapeHTML(p.gamer_tag||"No gamer tag")+'</small>'+insta+'</div><div class="player-actions"><button type="button" class="small-btn edit edit-player" data-id="'+Number(p.id)+'">EDIT</button><button type="button" class="small-btn delete delete-player" data-id="'+Number(p.id)+'">DELETE</button></div></div>';
 }
-
 function matchCard(m){
- const done=m.status==="completed",p1=playerName(m.player1_id),p2=playerName(m.player2_id);
- const wid=Number(m.winner_id),winner=done?playerName(wid):"",loser=done?playerName(wid===Number(m.player1_id)?m.player2_id:m.player1_id):"";
+ const done=m.status==="completed";
+ const p1=playerName(m.player1_id),p2=playerName(m.player2_id);
+ const wid=Number(m.winner_id);
+ const winner=done?playerName(wid):"";
+ const loser=done?playerName(wid===Number(m.player1_id)?m.player2_id:m.player1_id):"";
  let bottom=statusPill(m.status);
  if(done)bottom='<div class="winner-info">🏆 WINNER: '+escapeHTML(winner)+'</div><div class="loser-info">ELIMINATED: '+escapeHTML(loser)+'</div>';
  let actions="";
- if(m.status==="upcoming")actions='<div class="match-actions"><button class="btn start-match" data-id="'+Number(m.id)+'">▶ START MATCH</button></div>';
- if(m.status==="live")actions='<div class="match-actions"><select class="winner-select"><option value="">SELECT WINNER</option><option value="'+Number(m.player1_id)+'">'+escapeHTML(p1)+'</option><option value="'+Number(m.player2_id)+'">'+escapeHTML(p2)+'</option></select><button class="btn end-match" data-id="'+Number(m.id)+'">END MATCH</button></div>';
- return '<div class="match"><div class="match-top"><strong>'+escapeHTML(m.round_name)+' · Match '+Number(m.match_number)+'</strong><small>'+escapeHTML(tournamentName(m.tournament_id))+'</small></div><div class="match-versus"><div class="match-player">'+escapeHTML(p1)+'</div><div class="vs">VS</
+ if(m.status==="upcoming")actions='<div class="match-actions"><button type="button" class="btn start-match" data-id="'+Number(m.id)+'">▶ START MATCH</button></div>';
+ if(m.status==="live")actions='<div class="match-actions"><select class="winner-select" id="winner-'+Number(m.id)+'"><option value="">SELECT WINNER</option><option value="'+Number(m.player1_id)+'">'+escapeHTML(p1)+'</option><option value="'+Number(m.player2_id)+'">'+escapeHTML(p2)+'</option></select><button type="button" class="btn end-match" data-id="'+Number(m.id)+'">END MATCH</button></div>';
+ const date=m.match_date?'<small>'+escapeHTML(m.match_date)+'</small>':"";
+ return '<div class="match"><div class="match-top"><strong>'+escapeHTML(m.round_name||"Match")+' · Match '+Number(m.match_number)+'</strong><small>'+escapeHTML(tournamentName(m.tournament_id))+'</small></div><div class="match-versus"><div class="match-player">'+escapeHTML(p1)+'</div><div class="vs">VS</div><div class="match-player">'+escapeHTML(p2)+'</div></div><div class="match-bottom">'+bottom+date+'</div>'+actions+'</div>';
+}
+function renderPlayers(){
+ $("playerTotal").textContent=players.length+" PLAYERS";
+ $("allPlayers").innerHTML=players.length?players.map(playerCard).join(""):'<div class="empty">No players added yet.</div>';
+ $("overviewPlayers").innerHTML=players.length?players.slice(0,6).map(p=>'<div class="player-item"><div class="avatar">'+(p.avatar_url?'<img src="'+escapeHTML(p.avatar_url)+'" alt="">':escapeHTML((p.display_name||"?")[0]))+'</div><div class="player-info"><strong>'+escapeHTML(p.display_name)+'</strong><small>'+escapeHTML(p.gamer_tag||"No gamer tag")+'</small></div></div>').join(""):'<div class="empty">No players yet.</div>';
+ const options='<option value="">Select player</option>'+players.map(p=>'<option value="'+Number(p.id)+'">'+escapeHTML(p.display_name)+'</option>').join("");
+ $("matchPlayer1").innerHTML=options;
+ $("matchPlayer2").innerHTML=options;
+}
+function renderTournaments(){
+ $("tournamentTotal").textContent=tournaments.length+" TOURNAMENTS";
+ $("allTournaments").innerHTML=tournaments.length?tournaments.map(t=>{
+  const poster=t.poster_url?'<img class="poster" src="'+escapeHTML(t.poster_url)+'" alt="Poster" onerror="this.style.display=\'none\'">':"";
+  return '<div class="player-item"><div class="player-info">'+poster+'<strong>'+escapeHTML(t.name)+'</strong><small>'+escapeHTML(t.game)+' · '+escapeHTML(t.current_stage||"Round 1")+'</small></div>'+statusPill(t.status)+'</div>';
+ }).join(""):'<div class="empty">No tournaments created yet.</div>';
+ $("matchTournament").innerHTML='<option value="">Select tournament</option>'+tournaments.map(t=>'<option value="'+Number(t.id)+'">'+escapeHTML(t.name)+'</option>').join("");
+}
+function renderMatches(){
+ $("matchTotal").textContent=matches.length+" MATCHES";
+ $("allMatches").innerHTML=matches.length?matches.map(matchCard).join(""):'<div class="empty">No matches created yet.</div>';
+ const recent=matches.slice(0,5);
+ $("overviewMatches").innerHTML=recent.length?recent.map(matchCard).join(""):'<div class="empty">No matches yet.</div>';
+ $("completedResults").innerHTML=matches.filter(m=>m.status==="completed").length?matches.filter(m=>m.status==="completed").map(matchCard).join(""):'<div class="empty">No completed results yet.</div>';
+ $("statPlayers").textContent=players.length;
+ $("statTournaments").textContent=tournaments.length;
+ $("statMatches").textContent=matches.length;
+ $("statLive").textContent=matches.filter(m=>m.status==="live").length;
+}
+async function refreshData(){
+ try{
+  const data=await api("/api/admin/manage");
+  players=data.players||[];
+  tournaments=data.tournaments||[];
+  matches=data.matches||[];
+  renderPlayers();renderTournaments();renderMatches();
+ }catch(error){
+  showMessage("loginMessage",error.message,"error");
+  if(error.message==="Unauthorized")showLogin("Session expired. Please sign in again.");
+  throw error;
+ }
+}
+function resetPlayerForm(){
+ editingPlayerId=null;
+ $("playerForm").reset();
+ $("playerFormTitle").textContent="ADD NEW PLAYER";
+ $("playerSubmit").textContent="+ ADD PLAYER";
+ $("cancelPlayerEdit").classList.add("hidden");
+}
+function switchPage(name){
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
+}
+function setBusy(button,busy,label){
+ button.disabled=busy;
+ button.textContent=busy?"PLEASE WAIT...":label;
+}
+
+/* LOGIN */
+$("loginForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=$("loginButton");
+ const password=$("password").value;
+ if(!password){showMessage("loginMessage","Enter admin password.","error");return}
+ showMessage("loginMessage","Connecting to admin server...","success");
+ setBusy(button,true,"SECURE LOGIN ↗");
+ try{
+  await api("/api/admin/login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({password})
+  });
+  $("password").value="";
+  showDashboard();
+  await refreshData();
+  showMessage("loginMessage","", "success");
+ }catch(error){
+  showLogin(error.message||"Login failed. Please try again.");
+ }finally{
+  setBusy(button,false,"SECURE LOGIN ↗");
+ }
+});
+
+/* LOGOUT */
+$("logoutButton").addEventListener("click",async()=>{
+ try{await api("/api/admin/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})}
+ catch(error){console.error(error)}
+ showLogin("You have been logged out.");
+});
+
+/* NAVIGATION */
+document.querySelectorAll("[data-page]").forEach(button=>{
+ button.addEventListener("click",()=>switchPage(button.dataset.page));
+});
+$("refreshButton").addEventListener("click",async()=>{
+ try{await refreshData()}catch(error){alert(error.message)}
+});
+
+/* PLAYER ADD / EDIT */
+$("playerForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=$("playerSubmit");
+ const payload={
+  display_name:$("playerName").value.trim(),
+  gamer_tag:$("playerTag").value.trim(),
+  instagram_url:$("playerInstagram").value.trim(),
+  avatar_url:$("playerAvatar").value.trim()
+ };
+ const action=editingPlayerId?"update_player":"add_player";
+ if(editingPlayerId)payload.player_id=editingPlayerId;
+ setBusy(button,true,editingPlayerId?"SAVE CHANGES":"+ ADD PLAYER");
+ try{
+  const data=await api("/api/admin/manage",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action,...payload})
+  });
+  showMessage("playerMessage",data.message||"Saved successfully.","success");
+  resetPlayerForm();
+  await refreshData();
+ }catch(error){showMessage("playerMessage",error.message,"error")}
+ finally{setBusy(button,false,editingPlayerId?"SAVE CHANGES":"+ ADD PLAYER")}
+});
+$("cancelPlayerEdit").addEventListener("click",resetPlayerForm);
+$("allPlayers").addEventListener("click",async event=>{
+ const edit=event.target.closest(".edit-player");
+ const del=event.target.closest(".delete-player");
+ if(edit){
+  const p=players.find(x=>Number(x.id)===Number(edit.dataset.id));
+  if(!p)return;
+  editingPlayerId=Number(p.id);
+  $("playerName").value=p.display_name||"";
+  $("playerTag").value=p.gamer_tag||"";
+  $("playerInstagram").value=p.instagram_url||"";
+  $("playerAvatar").value=p.avatar_url||"";
+  $("playerFormTitle").textContent="EDIT PLAYER";
+  $("playerSubmit").textContent="SAVE CHANGES";
+  $("cancelPlayerEdit").classList.remove("hidden");
+  switchPage("players");
+  $("playerName").focus();
+ }
+ if(del){
+  const id=Number(del.dataset.id);
+  const p=players.find(x=>Number(x.id)===id);
+  if(!p||!confirm('Delete player "'+p.display_name+'"?'))return;
+  del.disabled=true;
+  try{
+   const data=await api("/api/admin/manage",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action:"delete_player",player_id:id})
+   });
+   showMessage("playerMessage",data.message||"Player deleted.","success");
+   await refreshData();
+  }catch(error){showMessage("playerMessage",error.message,"error")}
+  finally{del.disabled=false}
+ }
+});
+
+/* CREATE TOURNAMENT */
+$("tournamentForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=event.submitter||$("tournamentForm").querySelector("button[type=submit]");
+ const payload={
+  action:"create_tournament",
+  name:$("tournamentName").value.trim(),
+  game:$("tournamentGame").value.trim(),
+  status:$("tournamentStatus").value,
+  current_stage:$("tournamentStage").value,
+  poster_url:$("tournamentPoster").value.trim()
+ };
+ setBusy(button,true,"+ CREATE TOURNAMENT");
+ try{
+  const data=await api("/api/admin/manage",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(payload)
+  });
+  showMessage("tournamentMessage",data.message||"Tournament created.","success");
+  $("tournamentForm").reset();
+  await refreshData();
+ }catch(error){showMessage("tournamentMessage",error.message,"error")}
+ finally{setBusy(button,false,"+ CREATE TOURNAMENT")}
+});
+
+/* CREATE MATCH */
+$("matchForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=event.submitter||$("matchForm").querySelector("button[type=submit]");
+ const payload={
+  action:"create_match",
+  tournament_id:Number($("matchTournament").value),
+  round_name:$("matchRound").value,
+  match_number:Number($("matchNumber").value),
+  player1_id:Number($("matchPlayer1").value),
+  player2_id:Number($("matchPlayer2").value),
+  match_date:$("matchDate").value
+ };
+ if(payload.player1_id===payload.player2_id){
+  showMessage("matchMessage","Please select two different players.","error");return;
+ }
+ setBusy(button,true,"+ CREATE MATCH");
+ try{
+  const data=await api("/api/admin/manage",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(payload)
+  });
+  showMessage("matchMessage",data.message||"Match created.","success");
+  $("matchForm").reset();
+  await refreshData();
+ }catch(error){showMessage("matchMessage",error.message,"error")}
+ finally{setBusy(button,false,"+ CREATE MATCH")}
+});
+
+/* START MATCH / DECLARE WINNER */
+$("allMatches").addEventListener("click",async event=>{
+ const start=event.target.closest(".start-match");
+ const end=event.target.closest(".end-match");
+ if(start){
+  start.disabled=true;
+  try{
+   const data=await api("/api/admin/manage",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action:"start_match",match_id:Number(start.dataset.id)})
+   });
+   alert(data.message||"Match started.");
+   await refreshData();
+  }catch(error){alert(error.message)}
+  finally{start.disabled=false}
+ }
+ if(end){
+  const id=Number(end.dataset.id);
+  const winnerId=Number($("winner-"+id).value);
+  if(!winnerId){alert("Please select the winner.");return}
+  if(!confirm("Declare selected player as winner?"))return;
+  end.disabled=true;
+  try{
+   const data=await api("/api/admin/manage",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action:"declare_winner",match_id:id,winner_id:winnerId})
+   });
+   alert(data.message||"Winner declared.");
+   await refreshData();
+  }catch(error){alert(error.message)}
+  finally{end.disabled=false}
+ }
+});
+
+/* MATCHES ALSO APPEAR ON OVERVIEW */
+$("overviewMatches").addEventListener("click",async event=>{
+ const start=event.target.closest(".start-match");
+ if(!start)return;
+ start.disabled=true;
+ try{
+  const data=await api("/api/admin/manage",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action:"start_match",match_id:Number(start.dataset.id)})
+  });
+  alert(data.message||"Match started.");
+  await refreshData();
+ }catch(error){alert(error.message)}
+ finally{start.disabled=false}
+});
+
+/* Do not auto-open the dashboard without a verified session. */
+</script>
+</body>
+</html>
