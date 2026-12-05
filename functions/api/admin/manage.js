@@ -18,17 +18,9 @@ export async function onRequest({ request, env }) {
   if (request.method === "GET") {
     try {
       const [players, tournaments, matches] = await Promise.all([
-        env.DB.prepare(
-          "SELECT * FROM players ORDER BY id DESC"
-        ).all(),
-
-        env.DB.prepare(
-          "SELECT * FROM tournaments ORDER BY id DESC"
-        ).all(),
-
-        env.DB.prepare(
-          "SELECT * FROM matches ORDER BY id DESC"
-        ).all()
+        env.DB.prepare("SELECT * FROM players ORDER BY id DESC").all(),
+        env.DB.prepare("SELECT * FROM tournaments ORDER BY id DESC").all(),
+        env.DB.prepare("SELECT * FROM matches ORDER BY id DESC").all()
       ]);
 
       return json({
@@ -183,27 +175,17 @@ export async function onRequest({ request, env }) {
       });
     }
 
-    // SAVE MATCH RESULT
-    if (action === "save_result") {
+    // START MATCH
+    if (action === "start_match") {
       const matchId = Number(data.match_id);
-      const score1 = Number(data.score1);
-      const score2 = Number(data.score2);
 
-      if (
-        !Number.isInteger(matchId) || matchId < 1 ||
-        !Number.isInteger(score1) || score1 < 0 ||
-        !Number.isInteger(score2) || score2 < 0 ||
-        score1 === score2
-      ) {
-        return json({
-          success: false,
-          message: "Enter valid scores. A match cannot end in a tie."
-        }, 400);
+      if (!Number.isInteger(matchId) || matchId < 1) {
+        return json({ success: false, message: "Invalid match" }, 400);
       }
 
-      const match = await env.DB.prepare(`
-        SELECT * FROM matches WHERE id = ?
-      `).bind(matchId).first();
+      const match = await env.DB.prepare(
+        "SELECT * FROM matches WHERE id = ?"
+      ).bind(matchId).first();
 
       if (!match) {
         return json({ success: false, message: "Match not found" }, 404);
@@ -213,17 +195,67 @@ export async function onRequest({ request, env }) {
         return json({ success: false, message: "Both players must be assigned first" }, 400);
       }
 
-      const winnerId = score1 > score2
-        ? match.player1_id
-        : match.player2_id;
+      if (match.status === "completed") {
+        return json({ success: false, message: "This match is already completed" }, 400);
+      }
+
+      if (match.status === "live") {
+        return json({ success: true, message: "Match is already live" });
+      }
+
+      await env.DB.prepare(`
+        UPDATE matches SET status = 'live' WHERE id = ?
+      `).bind(matchId).run();
+
+      await env.DB.prepare(`
+        UPDATE tournaments SET status = 'live' WHERE id = ?
+      `).bind(match.tournament_id).run();
+
+      return json({
+        success: true,
+        message: "Match started successfully"
+      });
+    }
+
+    // DECLARE WINNER AND END MATCH
+    if (action === "declare_winner") {
+      const matchId = Number(data.match_id);
+      const winnerId = Number(data.winner_id);
+
+      if (
+        !Number.isInteger(matchId) || matchId < 1 ||
+        !Number.isInteger(winnerId) || winnerId < 1
+      ) {
+        return json({ success: false, message: "Select a valid winner" }, 400);
+      }
+
+      const match = await env.DB.prepare(
+        "SELECT * FROM matches WHERE id = ?"
+      ).bind(matchId).first();
+
+      if (!match) {
+        return json({ success: false, message: "Match not found" }, 404);
+      }
+
+      if (!match.player1_id || !match.player2_id) {
+        return json({ success: false, message: "Both players must be assigned first" }, 400);
+      }
+
+      if (![Number(match.player1_id), Number(match.player2_id)].includes(winnerId)) {
+        return json({ success: false, message: "Winner must be one of the match players" }, 400);
+      }
+
+      if (match.status === "completed") {
+        return json({ success: false, message: "This match is already completed" }, 400);
+      }
 
       await env.DB.prepare(`
         UPDATE matches
-        SET score1 = ?, score2 = ?, winner_id = ?, status = 'completed'
+        SET winner_id = ?, status = 'completed'
         WHERE id = ?
-      `).bind(score1, score2, winnerId, matchId).run();
+      `).bind(winnerId, matchId).run();
 
-      // Advance winner if the next match is linked.
+      // Advance winner to the linked next match.
       if (match.next_match_id && [1, 2].includes(Number(match.next_slot))) {
         const nextMatch = await env.DB.prepare(`
           SELECT id FROM matches
@@ -245,7 +277,7 @@ export async function onRequest({ request, env }) {
 
       return json({
         success: true,
-        message: "Match result saved successfully",
+        message: "Match ended and winner declared successfully",
         winner_id: winnerId
       });
     }
@@ -254,6 +286,9 @@ export async function onRequest({ request, env }) {
 
   } catch (error) {
     console.error("Manage API error:", error);
-    return json({ success: false, message: "Something went wrong. Please try again." }, 500);
+    return json({
+      success: false,
+      message: "Something went wrong. Please try again."
+    }, 500);
   }
 }
