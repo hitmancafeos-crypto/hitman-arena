@@ -233,7 +233,7 @@ select option{background:#121419}
 <form id="matchForm">
 <div class="form-grid">
 <div class="field full"><label>TOURNAMENT *</label><select id="matchTournament" required><option value="">Select tournament</option></select></div>
-<div class="field"><label>ROUND / STAGE *</label><select id="matchRound"><option>Round 1</option><option>Round of 16</option><option>Quarter Final</option><option>Semi Final</option><option>Final</option></select></div>
+<div class="field"><label>ROUND NUMBER *</label><input id="matchRound" type="number" min="1" max="100" step="1" value="1" required placeholder="Enter round number"></div>
 <div class="field"><label>MATCH NUMBER *</label><input id="matchNumber" type="number" min="1" value="1" required></div>
 <div class="field"><label>PLAYER 1 *</label><select id="matchPlayer1" required><option value="">Select player</option></select></div>
 <div class="field"><label>PLAYER 2 *</label><select id="matchPlayer2" required><option value="">Select player</option></select></div>
@@ -558,7 +558,7 @@ $("matchForm").addEventListener("submit",async event=>{
  const payload={
   action:"create_match",
   tournament_id:Number($("matchTournament").value),
-  round_name:$("matchRound").value,
+  round_name:"Round "+Number($("matchRound").value),
   match_number:Number($("matchNumber").value),
   player1_id:Number($("matchPlayer1").value),
   player2_id:Number($("matchPlayer2").value),
