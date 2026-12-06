@@ -56,92 +56,37 @@ export async function onRequest({ request, env }) {
     // ADD PLAYER
     if (action === "add_player") {
       const name = String(data.display_name || "").trim();
-      const gamerTag = String(data.gamer_tag || "").trim();
-      const avatar = String(data.avatar_url || "").trim();
-      const instagram = String(data.instagram_url || "").trim();
-
-      if (!name || name.length > 80) {
-        return json({ success: false, message: "Enter a valid player name" }, 400);
-      }
-
-      if (!validUrl(avatar)) {
-        return json({ success: false, message: "Enter a valid photo URL" }, 400);
-      }
-
-      if (!validUrl(instagram)) {
-        return json({ success: false, message: "Enter a valid Instagram profile URL" }, 400);
-      }
+      const mobile = String(data.mobile_number || "").replace(/\D/g, "");
+      if (!name || name.length > 80) return json({ success: false, message: "Enter a valid player name" }, 400);
+      if (!/^\d{10}$/.test(mobile)) return json({ success: false, message: "Enter a valid 10-digit mobile number" }, 400);
 
       const result = await env.DB.prepare(`
-        INSERT INTO players (
-          display_name, gamer_tag, avatar_url, instagram_url
-        )
-        VALUES (?, ?, ?, ?)
-      `).bind(
-        name,
-        gamerTag || null,
-        avatar || null,
-        instagram || null
-      ).run();
+        INSERT INTO players (display_name, mobile_number, gamer_tag, avatar_url, instagram_url)
+        VALUES (?, ?, NULL, NULL, NULL)
+      `).bind(name, mobile).run();
 
-      return json({
-        success: true,
-        message: "Player added successfully",
-        id: result.meta?.last_row_id
-      });
+      return json({ success: true, message: "Player added successfully", id: result.meta?.last_row_id });
     }
 
     // UPDATE PLAYER
     if (action === "update_player") {
       const playerId = Number(data.player_id);
       const name = String(data.display_name || "").trim();
-      const gamerTag = String(data.gamer_tag || "").trim();
-      const avatar = String(data.avatar_url || "").trim();
-      const instagram = String(data.instagram_url || "").trim();
+      const mobile = String(data.mobile_number || "").replace(/\D/g, "");
+      if (!Number.isInteger(playerId) || playerId < 1) return json({ success: false, message: "Invalid player" }, 400);
+      if (!name || name.length > 80) return json({ success: false, message: "Enter a valid player name" }, 400);
+      if (!/^\d{10}$/.test(mobile)) return json({ success: false, message: "Enter a valid 10-digit mobile number" }, 400);
 
-      if (!Number.isInteger(playerId) || playerId < 1) {
-        return json({ success: false, message: "Invalid player" }, 400);
-      }
-
-      if (!name || name.length > 80) {
-        return json({ success: false, message: "Enter a valid player name" }, 400);
-      }
-
-      if (!validUrl(avatar)) {
-        return json({ success: false, message: "Enter a valid photo URL" }, 400);
-      }
-
-      if (!validUrl(instagram)) {
-        return json({ success: false, message: "Enter a valid Instagram profile URL" }, 400);
-      }
-
-      const player = await env.DB.prepare(
-        "SELECT id FROM players WHERE id = ?"
-      ).bind(playerId).first();
-
-      if (!player) {
-        return json({ success: false, message: "Player not found" }, 404);
-      }
+      const player = await env.DB.prepare("SELECT id FROM players WHERE id = ?").bind(playerId).first();
+      if (!player) return json({ success: false, message: "Player not found" }, 404);
 
       await env.DB.prepare(`
         UPDATE players
-        SET display_name = ?,
-            gamer_tag = ?,
-            avatar_url = ?,
-            instagram_url = ?
+        SET display_name = ?, mobile_number = ?, gamer_tag = NULL, avatar_url = NULL, instagram_url = NULL
         WHERE id = ?
-      `).bind(
-        name,
-        gamerTag || null,
-        avatar || null,
-        instagram || null,
-        playerId
-      ).run();
+      `).bind(name, mobile, playerId).run();
 
-      return json({
-        success: true,
-        message: "Player updated successfully"
-      });
+      return json({ success: true, message: "Player updated successfully" });
     }
 
     // DELETE PLAYER
