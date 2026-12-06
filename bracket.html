@@ -351,7 +351,7 @@ function safe(value){
   })[c]);
 }
 
-function playerCard(name,avatar,id,winnerId,loser){
+function playerCard(name,mobile,id,winnerId,loser){
   if(!id){
     return `
       <div class="player">
@@ -359,19 +359,13 @@ function playerCard(name,avatar,id,winnerId,loser){
         <div class="player-name">TBD</div>
       </div>`;
   }
-
   const isWinner=Number(winnerId)===Number(id);
   const isLoser=loser && Number(winnerId)!==Number(id);
-  const initials=safe((name||"P").trim().charAt(0).toUpperCase());
-
   return `
     <div class="player ${isWinner?"winner":""} ${isLoser?"loser":""}">
-      <div class="avatar">
-        ${avatar
-          ? `<img src="${safe(avatar)}" alt="" onerror="this.style.display='none'">`
-          : initials}
-      </div>
+      <div class="avatar">${safe((name||"P").trim().charAt(0).toUpperCase())}</div>
       <div class="player-name">${safe(name||"Player")}</div>
+      <small class="player-mobile">${safe(mobile||"Mobile not added")}</small>
       ${isWinner?'<span class="player-label">WINNER</span>':""}
       ${isLoser?'<span class="player-label">OUT</span>':""}
     </div>`;
@@ -380,11 +374,11 @@ function playerCard(name,avatar,id,winnerId,loser){
 function matchCard(m){
   const status=safe(m.status||"upcoming").toLowerCase();
   const p1=playerCard(
-    m.player1_name,m.player1_avatar,m.player1_id,
+    m.player1_name,m.player1_mobile,m.player1_id,
     m.winner_id,status==="completed"
   );
   const p2=playerCard(
-    m.player2_name,m.player2_avatar,m.player2_id,
+    m.player2_name,m.player2_mobile,m.player2_id,
     m.winner_id,status==="completed"
   );
 
