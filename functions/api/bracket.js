@@ -66,14 +66,14 @@ export async function onRequest({ request, env }) {
       WHERE m.tournament_id = ?
 
       ORDER BY
-        CASE m.round_name
-          WHEN 'Round of 16' THEN 1
-          WHEN 'Round 1' THEN 2
-          WHEN 'Quarter Final' THEN 3
-          WHEN 'Semi Final' THEN 4
-          WHEN 'Final' THEN 5
-          ELSE 6
+        CASE
+          WHEN m.round_name GLOB 'Round [0-9]*' THEN 0
+          WHEN m.round_name = 'Quarter Final' THEN 1
+          WHEN m.round_name = 'Semi Final' THEN 2
+          WHEN m.round_name = 'Final' THEN 3
+          ELSE 4
         END,
+        CASE WHEN m.round_name GLOB 'Round [0-9]*' THEN CAST(substr(m.round_name, 7) AS INTEGER) ELSE 0 END ASC,
         m.match_number ASC
     `).bind(tournament.id).all();
 
