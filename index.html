@@ -637,19 +637,14 @@ function initials(name){
   return escapeHTML(parts.slice(0,2).map(x => x[0] || "").join("").toUpperCase());
 }
 
-function playerHTML(name, avatar, label){
+function playerHTML(name, mobile, label){
   const safeName = escapeHTML(name || "TBA");
-  const safeAvatar = String(avatar || "");
-
-  let avatarHTML = `<div class="avatar">${initials(name || "TBA")}</div>`;
-
-  if(safeAvatar && /^https?:\/\//i.test(safeAvatar)){
-    avatarHTML = `<div class="avatar"><img src="${escapeHTML(safeAvatar)}" alt="" onerror="this.parentElement.innerHTML='${initials(name || "TBA")}'"></div>`;
-  }
-
+  const safeMobile = escapeHTML(mobile || "Mobile not added");
+  const playerText = `<div class="player-text"><div class="player-name">${safeName}</div><small>${safeMobile}</small></div>`;
+  const avatarHTML = `<div class="avatar">${initials(name || "TBA")}</div>`;
   return `
     <div class="player">
-      ${label === "right" ? `<div class="player-text"><div class="player-name">${safeName}</div><small>PLAYER</small></div>${avatarHTML}` : `${avatarHTML}<div class="player-text"><div class="player-name">${safeName}</div><small>PLAYER</small></div>`}
+      ${label === "right" ? playerText + avatarHTML : avatarHTML + playerText}
     </div>
   `;
 }
@@ -688,9 +683,9 @@ function renderMatch(match){
       </div>
 
       <div class="players">
-        ${playerHTML(match.player1_name,match.player1_avatar,"left")}
+        ${playerHTML(match.player1_name,match.player1_mobile,"left")}
         <div class="vs">VS</div>
-        ${playerHTML(match.player2_name,match.player2_avatar,"right")}
+        ${playerHTML(match.player2_name,match.player2_mobile,"right")}
       </div>
 
       <div class="match-bottom">
