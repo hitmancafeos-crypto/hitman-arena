@@ -290,6 +290,61 @@ export async function onRequest({ request, env }) {
       });
     }
 
+    // UPDATE MATCH (upcoming fixtures only; preserve live/completed history)
+    if (action === "update_match") {
+      const matchId = Number(data.match_id);
+      const tournamentId = Number(data.tournament_id);
+      const matchNumber = Number(data.match_number);
+      const player1Id = Number(data.player1_id);
+      const player2Id = Number(data.player2_id);
+      const roundName = String(data.round_name || "").trim();
+      const matchDate = String(data.match_date || "").trim();
+
+      if (!Number.isInteger(matchId) || matchId < 1 ||
+          !Number.isInteger(tournamentId) || tournamentId < 1 ||
+          !Number.isInteger(matchNumber) || matchNumber < 1 ||
+          !Number.isInteger(player1Id) || player1Id < 1 ||
+          !Number.isInteger(player2Id) || player2Id < 1 ||
+          player1Id === player2Id || !/^Round (?:[1-9]|[1-9][0-9]|100)$/.test(roundName)) {
+        return json({ success: false, message: "Check the match details" }, 400);
+      }
+
+      const match = await env.DB.prepare("SELECT * FROM matches WHERE id = ?").bind(matchId).first();
+      if (!match) return json({ success: false, message: "Match not found" }, 404);
+      if (match.status !== "upcoming") return json({ success: false, message: "Only upcoming matches can be edited. Live and completed match history is protected." }, 400);
+
+      const tournament = await env.DB.prepare("SELECT id FROM tournaments WHERE id = ?").bind(tournamentId).first();
+      if (!tournament) return json({ success: false, message: "Tournament not found" }, 404);
+      const playerRows = await env.DB.prepare("SELECT id FROM players WHERE id IN (?, ?)").bind(player1Id, player2Id).all();
+      if ((playerRows.results || []).length !== 2) return json({ success: false, message: "One or both players not found" }, 404);
+
+      await env.DB.prepare(`
+        UPDATE matches
+        SET tournament_id = ?, round_name = ?, match_number = ?,
+            player1_id = ?, player2_id = ?, match_date = ?
+        WHERE id = ?
+      `).bind(tournamentId, roundName, matchNumber, player1Id, player2Id, matchDate || null, matchId).run();
+
+      await Promise.all([
+        env.DB.prepare("INSERT OR IGNORE INTO tournament_players (tournament_id, player_id) VALUES (?, ?)").bind(tournamentId, player1Id).run(),
+        env.DB.prepare("INSERT OR IGNORE INTO tournament_players (tournament_id, player_id) VALUES (?, ?)").bind(tournamentId, player2Id).run()
+      ]);
+      return json({ success: true, message: "Match updated successfully" });
+    }
+
+    // DELETE MATCH (upcoming fixtures only; protect bracket links/history)
+    if (action === "delete_match") {
+      const matchId = Number(data.match_id);
+      if (!Number.isInteger(matchId) || matchId < 1) return json({ success: false, message: "Invalid match" }, 400);
+      const match = await env.DB.prepare("SELECT * FROM matches WHERE id = ?").bind(matchId).first();
+      if (!match) return json({ success: false, message: "Match not found" }, 404);
+      if (match.status !== "upcoming") return json({ success: false, message: "Only upcoming matches can be deleted. Live and completed match history is protected." }, 400);
+      const linked = await env.DB.prepare("SELECT id FROM matches WHERE next_match_id = ? LIMIT 1").bind(matchId).first();
+      if (linked) return json({ success: false, message: "This match is linked to another fixture and cannot be deleted." }, 400);
+      await env.DB.prepare("DELETE FROM matches WHERE id = ?").bind(matchId).run();
+      return json({ success: true, message: "Match deleted successfully" });
+    }
+
     // START MATCH
     if (action === "start_match") {
       const matchId = Number(data.match_id);
