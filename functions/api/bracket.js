@@ -50,10 +50,10 @@ export async function onRequest({ request, env }) {
         m.next_slot,
 
         p1.display_name AS player1_name,
-        p1.avatar_url AS player1_avatar,
+        CASE WHEN length(p1.mobile_number) = 10 THEN 'XXXXXX' || substr(p1.mobile_number, -4) ELSE NULL END AS player1_mobile,
 
         p2.display_name AS player2_name,
-        p2.avatar_url AS player2_avatar,
+        CASE WHEN length(p2.mobile_number) = 10 THEN 'XXXXXX' || substr(p2.mobile_number, -4) ELSE NULL END AS player2_mobile,
 
         w.display_name AS winner_name
 
