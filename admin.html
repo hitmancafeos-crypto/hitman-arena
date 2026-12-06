@@ -330,7 +330,7 @@ function matchCard(m){
  if(m.status==="upcoming")actions='<div class="match-actions"><button type="button" class="btn start-match" data-id="'+Number(m.id)+'">▶ START MATCH</button></div>';
  if(m.status==="live")actions='<div class="match-actions"><select class="winner-select" id="winner-'+Number(m.id)+'"><option value="">SELECT WINNER</option><option value="'+Number(m.player1_id)+'">'+escapeHTML(p1)+'</option><option value="'+Number(m.player2_id)+'">'+escapeHTML(p2)+'</option></select><button type="button" class="btn end-match" data-id="'+Number(m.id)+'">END MATCH</button></div>';
  const date=m.match_date?'<small>'+escapeHTML(m.match_date)+'</small>':"";
- if(m.status==="upcoming")actions+='<div class="match-actions"><button type="button" class="small-btn edit edit-match" data-id="'+Number(m.id)+'">EDIT</button><button type="button" class="small-btn delete delete-match" data-id="'+Number(m.id)+'">DELETE</button></div>';
+ actions+='<div class="match-actions"><button type="button" class="small-btn edit edit-match" data-id="'+Number(m.id)+'">EDIT</button><button type="button" class="small-btn delete delete-match" data-id="'+Number(m.id)+'">DELETE</button></div>';
  return '<div class="match"><div class="match-top"><strong>'+escapeHTML(m.round_name||"Match")+' · Match '+Number(m.match_number)+'</strong><small>'+escapeHTML(tournamentName(m.tournament_id))+'</small></div><div class="match-versus"><div class="match-player">'+escapeHTML(p1)+'</div><div class="vs">VS</div><div class="match-player">'+escapeHTML(p2)+'</div></div><div class="match-bottom">'+bottom+date+'</div>'+actions+'</div>';
 }
 function renderPlayers(){
@@ -623,7 +623,7 @@ $("allMatches").addEventListener("click",async event=>{
  }
  if(del){
   const id=Number(del.dataset.id);
-  if(!confirm("Delete this upcoming match? This cannot be undone."))return;
+  if(!confirm("Delete this match? Completed matches that feed into another fixture cannot be deleted. This cannot be undone."))return;
   del.disabled=true;
   try{
    const data=await api("/api/admin/manage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"delete_match",match_id:id})});
