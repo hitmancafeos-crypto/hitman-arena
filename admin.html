@@ -227,7 +227,7 @@ select option{background:#121419}
 </section>
 
 <section class="page" id="page-matches">
-<div class="page-heading"><div><div class="eyebrow">FIXTURES & SCHEDULE</div><h2>Matches</h2><p>Create fixtures and control match status.</p></div></div>
+<div class="page-heading"><div><div class="eyebrow">FIXTURES & SCHEDULE</div><h2>Matches</h2><p>Create fixtures and control match status.</p></div><button class="btn secondary" id="refreshMatchesButton" type="button">↻ REFRESH MATCHES</button></div>
 <div class="card">
 <div class="card-title"><h3>CREATE MATCH</h3></div>
 <form id="matchForm">
@@ -243,7 +243,7 @@ select option{background:#121419}
 </form>
 <div id="matchMessage" class="message"></div>
 </div>
-<div class="card"><div class="card-title"><h3>ALL FIXTURES</h3><span id="matchTotal">0 MATCHES</span></div><div id="allMatches" class="match-list"></div></div>
+<div class="card"><div class="card-title"><h3>ALL FIXTURES</h3><span id="matchTotal">0 MATCHES</span></div><div id="matchesRefreshMessage" class="message"></div><div id="allMatches" class="match-list"></div></div>
 </section>
 
 <section class="page" id="page-results">
@@ -425,9 +425,20 @@ $("logoutButton").addEventListener("click",async()=>{
 document.querySelectorAll("[data-page]").forEach(button=>{
  button.addEventListener("click",()=>switchPage(button.dataset.page));
 });
-$("refreshButton").addEventListener("click",async()=>{
- try{await refreshData()}catch(error){alert(error.message)}
-});
+async function runRefresh(button,label,messageId){
+ if(button.disabled)return;
+ setBusy(button,true,label);
+ if(messageId)showMessage(messageId,"Refreshing data...","success");
+ try{
+  await refreshData();
+  if(messageId)showMessage(messageId,"Latest data loaded successfully.","success");
+ }catch(error){
+  if(messageId)showMessage(messageId,error.message,"error");
+  else alert(error.message);
+ }finally{setBusy(button,false,label)}
+}
+$("refreshButton").addEventListener("click",()=>runRefresh($("refreshButton"),"↻ REFRESH",""));
+$("refreshMatchesButton").addEventListener("click",()=>runRefresh($("refreshMatchesButton"),"↻ REFRESH MATCHES","matchesRefreshMessage"));
 
 /* PLAYER ADD / EDIT */
 $("playerForm").addEventListener("submit",async event=>{
