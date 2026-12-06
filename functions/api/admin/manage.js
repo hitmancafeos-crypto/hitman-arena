@@ -311,7 +311,11 @@ export async function onRequest({ request, env }) {
 
       const match = await env.DB.prepare("SELECT * FROM matches WHERE id = ?").bind(matchId).first();
       if (!match) return json({ success: false, message: "Match not found" }, 404);
-      if (match.status !== "upcoming") return json({ success: false, message: "Only upcoming matches can be edited. Live and completed match history is protected." }, 400);
+      if (!["upcoming", "completed"].includes(match.status)) return json({ success: false, message: "Live matches cannot be edited. End the match first." }, 400);
+      if (match.status === "completed") {
+        if (Number(match.tournament_id) !== tournamentId) return json({ success: false, message: "A completed match cannot be moved to another tournament." }, 400);
+        if (![player1Id, player2Id].includes(Number(match.winner_id))) return json({ success: false, message: "The existing winner must remain one of the two players in a completed match." }, 400);
+      }
 
       const tournament = await env.DB.prepare("SELECT id FROM tournaments WHERE id = ?").bind(tournamentId).first();
       if (!tournament) return json({ success: false, message: "Tournament not found" }, 404);
@@ -338,9 +342,9 @@ export async function onRequest({ request, env }) {
       if (!Number.isInteger(matchId) || matchId < 1) return json({ success: false, message: "Invalid match" }, 400);
       const match = await env.DB.prepare("SELECT * FROM matches WHERE id = ?").bind(matchId).first();
       if (!match) return json({ success: false, message: "Match not found" }, 404);
-      if (match.status !== "upcoming") return json({ success: false, message: "Only upcoming matches can be deleted. Live and completed match history is protected." }, 400);
+      if (match.status === "live") return json({ success: false, message: "Live matches cannot be deleted. End the match first." }, 400);
       const linked = await env.DB.prepare("SELECT id FROM matches WHERE next_match_id = ? LIMIT 1").bind(matchId).first();
-      if (linked) return json({ success: false, message: "This match is linked to another fixture and cannot be deleted." }, 400);
+      if (linked || match.next_match_id) return json({ success: false, message: "This match is connected to another fixture. Remove or correct the bracket link first; match history is protected." }, 400);
       await env.DB.prepare("DELETE FROM matches WHERE id = ?").bind(matchId).run();
       return json({ success: true, message: "Match deleted successfully" });
     }
