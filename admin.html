@@ -165,10 +165,8 @@ select option{background:#121419}
 <div class="card-title"><h3 id="playerFormTitle">ADD NEW PLAYER</h3><span>PLAYER PROFILE</span></div>
 <form id="playerForm">
 <div class="form-grid">
-<div class="field"><label>PLAYER NAME *</label><input id="playerName" required placeholder="Enter player name"></div>
-<div class="field"><label>GAMER TAG / GAME ID</label><input id="playerTag" placeholder="Enter gamer ID"></div>
-<div class="field full"><label>INSTAGRAM PROFILE URL</label><input id="playerInstagram" type="url" placeholder="https://instagram.com/username"></div>
-<div class="field full"><label>PROFILE PHOTO URL</label><input id="playerAvatar" type="url" placeholder="https://example.com/photo.jpg"></div>
+<div class="field"><label>PLAYER NAME *</label><input id="playerName" required maxlength="80" placeholder="Enter player name"></div>
+<div class="field"><label>MOBILE NUMBER *</label><input id="playerMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="10-digit mobile number"></div>
 </div>
 <button class="btn" id="playerSubmit" type="submit">+ ADD PLAYER</button>
 <button class="btn secondary hidden" id="cancelPlayerEdit" type="button">CANCEL EDIT</button>
@@ -269,6 +267,10 @@ function showLogin(message=""){
  $("loginScreen").classList.remove("hidden");
  if(message)showMessage("loginMessage",message,"error");
 }
+function maskedMobile(value){
+ const digits=String(value||"").replace(/\D/g,"");
+ return digits.length===10?"XXXXXX"+digits.slice(-4):"Mobile not added";
+}
 function playerName(id){
  const p=players.find(x=>Number(x.id)===Number(id));
  return p?p.display_name:"TBD";
@@ -283,13 +285,7 @@ function statusPill(status){
 }
 function playerCard(p){
  const initial=escapeHTML((p.display_name||"?").charAt(0).toUpperCase());
- const avatar=p.avatar_url
-  ?'<img src="'+escapeHTML(p.avatar_url)+'" alt="" onerror="this.style.display=\'none\'">'
-  :initial;
- const insta=p.instagram_url
-  ?'<small><a style="color:#e8bd72" target="_blank" rel="noopener" href="'+escapeHTML(p.instagram_url)+'">INSTAGRAM PROFILE ↗</a></small>'
-  :"";
- return '<div class="player-item"><div class="avatar">'+avatar+'</div><div class="player-info"><strong>'+escapeHTML(p.display_name)+'</strong><small>'+escapeHTML(p.gamer_tag||"No gamer tag")+'</small>'+insta+'</div><div class="player-actions"><button type="button" class="small-btn edit edit-player" data-id="'+Number(p.id)+'">EDIT</button><button type="button" class="small-btn delete delete-player" data-id="'+Number(p.id)+'">DELETE</button></div></div>';
+ return '<div class="player-item"><div class="avatar">'+initial+'</div><div class="player-info"><strong>'+escapeHTML(p.display_name)+'</strong><small>'+escapeHTML(maskedMobile(p.mobile_number))+'</small></div><div class="player-actions"><button type="button" class="small-btn edit edit-player" data-id="'+Number(p.id)+'">EDIT</button><button type="button" class="small-btn delete delete-player" data-id="'+Number(p.id)+'">DELETE</button></div></div>';
 }
 function matchCard(m){
  const done=m.status==="completed";
@@ -308,7 +304,7 @@ function matchCard(m){
 function renderPlayers(){
  $("playerTotal").textContent=players.length+" PLAYERS";
  $("allPlayers").innerHTML=players.length?players.map(playerCard).join(""):'<div class="empty">No players added yet.</div>';
- $("overviewPlayers").innerHTML=players.length?players.slice(0,6).map(p=>'<div class="player-item"><div class="avatar">'+(p.avatar_url?'<img src="'+escapeHTML(p.avatar_url)+'" alt="">':escapeHTML((p.display_name||"?")[0]))+'</div><div class="player-info"><strong>'+escapeHTML(p.display_name)+'</strong><small>'+escapeHTML(p.gamer_tag||"No gamer tag")+'</small></div></div>').join(""):'<div class="empty">No players yet.</div>';
+ $("overviewPlayers").innerHTML=players.length?players.slice(0,6).map(p=>'<div class="player-item"><div class="avatar">'+escapeHTML((p.display_name||"?")[0])+'</div><div class="player-info"><strong>'+escapeHTML(p.display_name)+'</strong><small>'+escapeHTML(maskedMobile(p.mobile_number))+'</small></div></div>').join(""):'<div class="empty">No players yet.</div>';
  const options='<option value="">Select player</option>'+players.map(p=>'<option value="'+Number(p.id)+'">'+escapeHTML(p.display_name)+'</option>').join("");
  $("matchPlayer1").innerHTML=options;
  $("matchPlayer2").innerHTML=options;
@@ -407,9 +403,7 @@ $("playerForm").addEventListener("submit",async event=>{
  const button=$("playerSubmit");
  const payload={
   display_name:$("playerName").value.trim(),
-  gamer_tag:$("playerTag").value.trim(),
-  instagram_url:$("playerInstagram").value.trim(),
-  avatar_url:$("playerAvatar").value.trim()
+  mobile_number:$("playerMobile").value.replace(/\D/g,"")
  };
  const action=editingPlayerId?"update_player":"add_player";
  if(editingPlayerId)payload.player_id=editingPlayerId;
@@ -434,9 +428,7 @@ $("allPlayers").addEventListener("click",async event=>{
   if(!p)return;
   editingPlayerId=Number(p.id);
   $("playerName").value=p.display_name||"";
-  $("playerTag").value=p.gamer_tag||"";
-  $("playerInstagram").value=p.instagram_url||"";
-  $("playerAvatar").value=p.avatar_url||"";
+  $("playerMobile").value=p.mobile_number||"";
   $("playerFormTitle").textContent="EDIT PLAYER";
   $("playerSubmit").textContent="SAVE CHANGES";
   $("cancelPlayerEdit").classList.remove("hidden");
