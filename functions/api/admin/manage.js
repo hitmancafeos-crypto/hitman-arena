@@ -178,6 +178,48 @@ export async function onRequest({ request, env }) {
       });
     }
 
+    // UPDATE TOURNAMENT
+    if (action === "update_tournament") {
+      const tournamentId = Number(data.tournament_id);
+      const name = String(data.name || "").trim();
+      const game = String(data.game || "").trim();
+      const status = String(data.status || "upcoming");
+      const stage = String(data.current_stage || "Round 1");
+      const poster = String(data.poster_url || "").trim();
+
+      if (!Number.isInteger(tournamentId) || tournamentId < 1) return json({ success: false, message: "Invalid tournament" }, 400);
+      if (!name || !game || name.length > 100 || game.length > 60) return json({ success: false, message: "Enter a valid tournament name and game" }, 400);
+      if (!["upcoming", "live", "completed"].includes(status)) return json({ success: false, message: "Invalid tournament status" }, 400);
+      if (!allowedStages.includes(stage)) return json({ success: false, message: "Invalid tournament stage" }, 400);
+      if (!validUrl(poster)) return json({ success: false, message: "Enter a valid poster image URL" }, 400);
+
+      const existing = await env.DB.prepare("SELECT id FROM tournaments WHERE id = ?").bind(tournamentId).first();
+      if (!existing) return json({ success: false, message: "Tournament not found" }, 404);
+
+      await env.DB.prepare(`
+        UPDATE tournaments SET name = ?, game = ?, status = ?, current_stage = ?, poster_url = ?
+        WHERE id = ?
+      `).bind(name, game, status, stage, poster || null, tournamentId).run();
+
+      return json({ success: true, message: "Tournament updated successfully" });
+    }
+
+    // DELETE TOURNAMENT (only when no matches are linked)
+    if (action === "delete_tournament") {
+      const tournamentId = Number(data.tournament_id);
+      if (!Number.isInteger(tournamentId) || tournamentId < 1) return json({ success: false, message: "Invalid tournament" }, 400);
+
+      const existing = await env.DB.prepare("SELECT id FROM tournaments WHERE id = ?").bind(tournamentId).first();
+      if (!existing) return json({ success: false, message: "Tournament not found" }, 404);
+
+      const linkedMatch = await env.DB.prepare("SELECT id FROM matches WHERE tournament_id = ? LIMIT 1").bind(tournamentId).first();
+      if (linkedMatch) return json({ success: false, message: "This tournament has matches linked to it and cannot be deleted. Keep its match history safe." }, 400);
+
+      await env.DB.prepare("DELETE FROM tournament_players WHERE tournament_id = ?").bind(tournamentId).run();
+      await env.DB.prepare("DELETE FROM tournaments WHERE id = ?").bind(tournamentId).run();
+      return json({ success: true, message: "Tournament deleted successfully" });
+    }
+
     // CREATE MATCH
     if (action === "create_match") {
       const tournamentId = Number(data.tournament_id);
