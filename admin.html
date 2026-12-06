@@ -524,7 +524,8 @@ $("allMatches").addEventListener("click",async event=>{
  }
  if(end){
   const id=Number(end.dataset.id);
-  const winnerId=Number($("winner-"+id).value);
+  const winnerSelect=end.closest(".match")?.querySelector(".winner-select");
+  const winnerId=Number(winnerSelect?.value||0);
   if(!winnerId){alert("Please select the winner.");return}
   if(!confirm("Declare selected player as winner?"))return;
   end.disabled=true;
