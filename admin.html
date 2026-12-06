@@ -137,6 +137,23 @@ select option{background:#121419}
  .topbar{height:54px;padding:0 16px}
  .content{padding:16px}
 }
+
+/* HITMAN ARENA CUSTOM CONFIRM MODAL */
+.confirm-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(7px)}
+.confirm-overlay.open{display:flex}
+.confirm-box{width:min(420px,100%);background:linear-gradient(145deg,#191b21,#0e1015);border:1px solid #54232b;box-shadow:0 20px 70px rgba(0,0,0,.65);position:relative;overflow:hidden}
+.confirm-box:before{content:"";display:block;height:3px;background:linear-gradient(90deg,#8e2029,#ef2633,#d9b45b)}
+.confirm-inner{padding:25px}
+.confirm-mark{width:42px;height:42px;display:grid;place-items:center;background:#3a171d;border:1px solid #762b35;color:#ff6670;font-size:21px;margin-bottom:17px}
+.confirm-kicker{font-size:9px;letter-spacing:2px;color:#e65b65;font-weight:900;margin-bottom:8px}
+.confirm-title{font-size:19px;font-weight:900;letter-spacing:.4px;margin:0 0 10px;color:#fff}
+.confirm-message{font-size:12px;line-height:1.7;color:#aeb4bf;margin:0;overflow-wrap:anywhere}
+.confirm-actions{display:flex;justify-content:flex-end;gap:9px;padding:15px 25px;background:#0a0c10;border-top:1px solid #292d35}
+.confirm-actions button{min-width:105px;padding:12px 15px;border:1px solid #383d47;background:#222630;color:#d9dde5;font-size:10px;font-weight:900;letter-spacing:1px}
+.confirm-actions .confirm-danger{background:#c51f2d;border-color:#ef2633;color:#fff}
+.confirm-actions button:focus-visible{outline:2px solid #d9b45b;outline-offset:3px}
+@media(max-width:420px){.confirm-inner{padding:21px}.confirm-actions{padding:13px 21px}.confirm-actions button{flex:1;min-width:0}}
+
 </style>
 </head>
 <body>
@@ -255,11 +272,42 @@ select option{background:#121419}
 </main>
 </div>
 
+
+<div id="confirmOverlay" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+ <div class="confirm-box"><div class="confirm-inner"><div class="confirm-mark" id="confirmMark">!</div><div class="confirm-kicker" id="confirmKicker">HITMAN ARENA SECURITY</div><h2 class="confirm-title" id="confirmTitle">Are you sure?</h2><p class="confirm-message" id="confirmMessage"></p></div><div class="confirm-actions"><button type="button" id="confirmCancel">CANCEL</button><button type="button" id="confirmAccept" class="confirm-danger">DELETE</button></div></div>
+</div>
+
 <script>
 "use strict";
 
 const $=id=>document.getElementById(id);
 let players=[],tournaments=[],matches=[],editingPlayerId=null,editingTournamentId=null;
+
+
+function showConfirm(message,{title="ARE YOU SURE?",kicker="HITMAN ARENA SECURITY",acceptText="CONFIRM",danger=true}={}){
+ return new Promise(resolve=>{
+  const overlay=$("confirmOverlay"),accept=$("confirmAccept"),cancel=$("confirmCancel");
+  $("confirmTitle").textContent=title;
+  $("confirmKicker").textContent=kicker;
+  $("confirmMessage").textContent=message;
+  $("confirmMark").textContent=danger?"!":"?";
+  accept.textContent=acceptText;
+  accept.className=danger?"confirm-danger":"";
+  overlay.classList.add("open");
+  const finish=value=>{
+   overlay.classList.remove("open");
+   accept.removeEventListener("click",yes);cancel.removeEventListener("click",no);
+   overlay.removeEventListener("click",outside);document.removeEventListener("keydown",keys);
+   resolve(value);
+  };
+  const yes=()=>finish(true),no=()=>finish(false);
+  const outside=e=>{if(e.target===overlay)no()};
+  const keys=e=>{if(e.key==="Escape")no();if(e.key==="Enter")yes()};
+  accept.addEventListener("click",yes);cancel.addEventListener("click",no);
+  overlay.addEventListener("click",outside);document.addEventListener("keydown",keys);
+  cancel.focus();
+ });
+}
 
 function showMessage(id,message,type="success"){
  const el=$(id);
@@ -481,7 +529,8 @@ $("allPlayers").addEventListener("click",async event=>{
  if(del){
   const id=Number(del.dataset.id);
   const p=players.find(x=>Number(x.id)===id);
-  if(!p||!confirm('Delete player "'+p.display_name+'"?'))return;
+  if(!p)return;
+  if(!await showConfirm('Delete player "'+p.display_name+'"? This action cannot be undone.',{title:"DELETE PLAYER?",acceptText:"DELETE"}))return;
   del.disabled=true;
   try{
    const data=await api("/api/admin/manage",{
@@ -549,7 +598,8 @@ $("allTournaments").addEventListener("click",async event=>{
  if(del){
   const id=Number(del.dataset.id);
   const t=tournaments.find(x=>Number(x.id)===id);
-  if(!t||!confirm('Delete tournament "'+t.name+'"? This cannot be undone.'))return;
+  if(!t)return;
+  if(!await showConfirm('Delete tournament "'+t.name+'"? This cannot be undone.',{title:"DELETE TOURNAMENT?",acceptText:"DELETE"}))return;
   del.disabled=true;
   try{
    const data=await api("/api/admin/manage",{
@@ -623,7 +673,7 @@ $("allMatches").addEventListener("click",async event=>{
  }
  if(del){
   const id=Number(del.dataset.id);
-  if(!confirm("Delete this match? Completed matches that feed into another fixture cannot be deleted. This cannot be undone."))return;
+  if(!await showConfirm("Delete this match? Completed matches that feed into another fixture cannot be deleted. This cannot be undone.",{title:"DELETE MATCH?",acceptText:"DELETE"}))return;
   del.disabled=true;
   try{
    const data=await api("/api/admin/manage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"delete_match",match_id:id})});
@@ -655,7 +705,7 @@ $("allMatches").addEventListener("click",async event=>{
   const winnerSelect=end.closest(".match")?.querySelector(".winner-select");
   const winnerId=Number(winnerSelect?.value||0);
   if(!winnerId){alert("Please select the winner.");return}
-  if(!confirm("Declare selected player as winner?"))return;
+  if(!await showConfirm("Declare the selected player as the winner of this match?",{title:"CONFIRM WINNER",kicker:"MATCH RESULT",acceptText:"DECLARE WINNER",danger:false}))return;
   end.disabled=true;
   try{
    const data=await api("/api/admin/manage",{
