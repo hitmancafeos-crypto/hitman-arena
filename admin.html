@@ -218,7 +218,8 @@ select option{background:#121419}
 <div class="field"><label>CURRENT STAGE</label><select id="tournamentStage"><option>Round 1</option><option>Round of 16</option><option>Quarter Final</option><option>Semi Final</option><option>Final</option><option>Completed</option></select></div>
 <div class="field full"><label>TOURNAMENT POSTER IMAGE URL</label><input id="tournamentPoster" type="url" placeholder="https://example.com/poster.jpg"></div>
 </div>
-<button class="btn" type="submit">+ CREATE TOURNAMENT</button>
+<button class="btn" id="tournamentSubmit" type="submit">+ CREATE TOURNAMENT</button>
+<button class="btn secondary hidden" id="cancelTournamentEdit" type="button">CANCEL EDIT</button>
 </form>
 <div id="tournamentMessage" class="message"></div>
 </div>
@@ -258,7 +259,7 @@ select option{background:#121419}
 "use strict";
 
 const $=id=>document.getElementById(id);
-let players=[],tournaments=[],matches=[],editingPlayerId=null;
+let players=[],tournaments=[],matches=[],editingPlayerId=null,editingTournamentId=null;
 
 function showMessage(id,message,type="success"){
  const el=$(id);
@@ -343,7 +344,7 @@ function renderTournaments(){
  $("tournamentTotal").textContent=tournaments.length+" TOURNAMENTS";
  $("allTournaments").innerHTML=tournaments.length?tournaments.map(t=>{
   const poster=t.poster_url?'<img class="poster" src="'+escapeHTML(t.poster_url)+'" alt="Poster" onerror="this.style.display=\'none\'">':"";
-  return '<div class="player-item"><div class="player-info">'+poster+'<strong>'+escapeHTML(t.name)+'</strong><small>'+escapeHTML(t.game)+' · '+escapeHTML(t.current_stage||"Round 1")+'</small></div>'+statusPill(t.status)+'</div>';
+  return '<div class="player-item"><div class="player-info">'+poster+'<strong>'+escapeHTML(t.name)+'</strong><small>'+escapeHTML(t.game)+' · '+escapeHTML(t.current_stage||"Round 1")+'</small></div>'+statusPill(t.status)+'<div class="player-actions"><button type="button" class="small-btn edit edit-tournament" data-id="'+Number(t.id)+'">EDIT</button><button type="button" class="small-btn delete delete-tournament" data-id="'+Number(t.id)+'">DELETE</button></div></div>';
  }).join(""):'<div class="empty">No tournaments created yet.</div>';
  $("matchTournament").innerHTML='<option value="">Select tournament</option>'+tournaments.map(t=>'<option value="'+Number(t.id)+'">'+escapeHTML(t.name)+'</option>').join("");
 }
@@ -482,29 +483,72 @@ $("allPlayers").addEventListener("click",async event=>{
  }
 });
 
-/* CREATE TOURNAMENT */
+/* TOURNAMENT ADD / EDIT / DELETE */
+function resetTournamentForm(){
+ editingTournamentId=null;
+ $("tournamentForm").reset();
+ $("tournamentSubmit").textContent="+ CREATE TOURNAMENT";
+ $("cancelTournamentEdit").classList.add("hidden");
+}
+$("cancelTournamentEdit").addEventListener("click",resetTournamentForm);
 $("tournamentForm").addEventListener("submit",async event=>{
  event.preventDefault();
- const button=event.submitter||$("tournamentForm").querySelector("button[type=submit]");
+ const button=$("tournamentSubmit");
+ const action=editingTournamentId?"update_tournament":"create_tournament";
  const payload={
-  action:"create_tournament",
+  action,
   name:$("tournamentName").value.trim(),
   game:$("tournamentGame").value.trim(),
   status:$("tournamentStatus").value,
   current_stage:$("tournamentStage").value,
   poster_url:$("tournamentPoster").value.trim()
  };
- setBusy(button,true,"+ CREATE TOURNAMENT");
+ if(editingTournamentId)payload.tournament_id=editingTournamentId;
+ const busyLabel=editingTournamentId?"SAVE CHANGES":"+ CREATE TOURNAMENT";
+ setBusy(button,true,busyLabel);
  try{
   const data=await api("/api/admin/manage",{
    method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify(payload)
   });
-  showMessage("tournamentMessage",data.message||"Tournament created.","success");
-  $("tournamentForm").reset();
+  showMessage("tournamentMessage",data.message||"Tournament saved.","success");
+  resetTournamentForm();
   await refreshData();
  }catch(error){showMessage("tournamentMessage",error.message,"error")}
- finally{setBusy(button,false,"+ CREATE TOURNAMENT")}
+ finally{setBusy(button,false,editingTournamentId?"SAVE CHANGES":"+ CREATE TOURNAMENT")}
+});
+$("allTournaments").addEventListener("click",async event=>{
+ const edit=event.target.closest(".edit-tournament");
+ const del=event.target.closest(".delete-tournament");
+ if(edit){
+  const t=tournaments.find(x=>Number(x.id)===Number(edit.dataset.id));
+  if(!t)return;
+  editingTournamentId=Number(t.id);
+  $("tournamentName").value=t.name||"";
+  $("tournamentGame").value=t.game||"";
+  $("tournamentStatus").value=t.status||"upcoming";
+  $("tournamentStage").value=t.current_stage||"Round 1";
+  $("tournamentPoster").value=t.poster_url||"";
+  $("tournamentSubmit").textContent="SAVE CHANGES";
+  $("cancelTournamentEdit").classList.remove("hidden");
+  switchPage("tournaments");
+  $("tournamentName").focus();
+ }
+ if(del){
+  const id=Number(del.dataset.id);
+  const t=tournaments.find(x=>Number(x.id)===id);
+  if(!t||!confirm('Delete tournament "'+t.name+'"? This cannot be undone.'))return;
+  del.disabled=true;
+  try{
+   const data=await api("/api/admin/manage",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action:"delete_tournament",tournament_id:id})
+   });
+   showMessage("tournamentMessage",data.message||"Tournament deleted.","success");
+   await refreshData();
+  }catch(error){showMessage("tournamentMessage",error.message,"error")}
+  finally{del.disabled=false}
+ }
 });
 
 /* CREATE MATCH */
