@@ -11,6 +11,11 @@ export async function onRequest({ request, env }) {
     const url = new URL(request.url);
     const requestedId = Number(url.searchParams.get("tournament_id"));
 
+    const tournamentRows = await env.DB.prepare(
+      "SELECT id, name, game, status, current_stage FROM tournaments ORDER BY id DESC"
+    ).all();
+    const tournaments = tournamentRows.results || [];
+
     let tournament;
 
     if (Number.isInteger(requestedId) && requestedId > 0) {
@@ -32,6 +37,7 @@ export async function onRequest({ request, env }) {
       return Response.json({
         success: true,
         tournament: null,
+        tournaments,
         matches: []
       });
     }
@@ -80,6 +86,7 @@ export async function onRequest({ request, env }) {
     return Response.json({
       success: true,
       tournament,
+      tournaments,
       matches: result.results || []
     });
 
