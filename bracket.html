@@ -298,6 +298,13 @@ footer{
 }
 .player-mobile{white-space:nowrap;}
 .player-label{flex-shrink:0;white-space:nowrap;}
+
+/* Stack player number beneath the name */
+.player{display:flex;align-items:center;gap:8px;min-width:0;}
+.player-details{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0;gap:3px;}
+.player-name{display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.25;font-size:11px;}
+.player-mobile{display:block;white-space:nowrap;margin-top:0;font-size:8px;}
+.player-label{flex-shrink:0;white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -385,8 +392,10 @@ function playerCard(name,mobile,id,winnerId,loser){
   return `
     <div class="player ${isWinner?"winner":""} ${isLoser?"loser":""}">
       <div class="avatar">${safe((name||"P").trim().charAt(0).toUpperCase())}</div>
-      <div class="player-name">${safe(name||"Player")}</div>
-      <small class="player-mobile">${safe(mobile||"Mobile not added")}</small>
+      <div class="player-details">
+        <div class="player-name">${safe(name||"Player")}</div>
+        <small class="player-mobile">${safe(mobile||"Mobile not added")}</small>
+      </div>
       ${isWinner?'<span class="player-label">WINNER</span>':""}
       ${isLoser?'<span class="player-label">OUT</span>':""}
     </div>`;
