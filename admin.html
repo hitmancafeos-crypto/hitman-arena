@@ -251,7 +251,7 @@ select option{background:#121419}
 <form id="matchForm">
 <div class="form-grid">
 <div class="field full"><label>TOURNAMENT *</label><select id="matchTournament" required><option value="">Select tournament</option></select></div>
-<div class="field"><label>ROUND NUMBER *</label><input id="matchRound" type="number" min="1" max="100" step="1" value="1" required placeholder="Enter round number"></div>
+<div class="field"><label>ROUND / BRACKET STAGE *</label><input id="matchRound" type="text" maxlength="50" value="Round 1" required placeholder="Round 1 or Winners Bracket - Round 1"></div>
 <div class="field"><label>MATCH NUMBER *</label><input id="matchNumber" type="number" min="1" value="1" required></div>
 <div class="field"><label>PLAYER 1 *</label><select id="matchPlayer1" required><option value="">Select player</option></select></div>
 <div class="field"><label>PLAYER 2 *</label><select id="matchPlayer2" required><option value="">Select player</option></select></div>
@@ -621,7 +621,7 @@ let editingMatchId=null;
 function resetMatchForm(){
  editingMatchId=null;
  $("matchForm").reset();
- $("matchRound").value="1";
+ $("matchRound").value="Round 1";
  $("matchNumber").value="1";
  $("matchSubmit").textContent="+ CREATE MATCH";
  $("cancelMatchEdit").classList.add("hidden");
@@ -633,14 +633,14 @@ $("matchForm").addEventListener("submit",async event=>{
  const payload={
   action:editingMatchId?"update_match":"create_match",
   tournament_id:Number($("matchTournament").value),
-  round_name:"Round "+Number($("matchRound").value),
+  round_name:$("matchRound").value.trim(),
   match_number:Number($("matchNumber").value),
   player1_id:Number($("matchPlayer1").value),
   player2_id:Number($("matchPlayer2").value),
   match_date:$("matchDate").value
  };
  if(editingMatchId)payload.match_id=editingMatchId;
- if(!payload.tournament_id||!payload.match_number||!payload.player1_id||!payload.player2_id||!Number($("matchRound").value)){
+ if(!payload.tournament_id||!payload.match_number||!payload.player1_id||!payload.player2_id||!payload.round_name){
   showMessage("matchMessage","Please complete all required fields.","error");return;
  }
  if(payload.player1_id===payload.player2_id){
@@ -664,7 +664,7 @@ $("allMatches").addEventListener("click",async event=>{
   if(!match)return;
   editingMatchId=Number(match.id);
   $("matchTournament").value=String(match.tournament_id);
-  $("matchRound").value=String(Number(String(match.round_name||"Round 1").replace(/^Round\\s*/i,""))||1);
+  $("matchRound").value=match.round_name||"Round 1";
   $("matchNumber").value=match.match_number||1;
   $("matchPlayer1").value=String(match.player1_id||"");
   $("matchPlayer2").value=String(match.player2_id||"");
