@@ -305,6 +305,17 @@ footer{
 .player-name{display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.25;font-size:11px;}
 .player-mobile{display:block;white-space:nowrap;margin-top:0;font-size:8px;}
 .player-label{flex-shrink:0;white-space:nowrap;}
+.standings{overflow-x:auto;margin:0 0 22px;border:1px solid var(--line);background:var(--panel)}
+.standings table{width:100%;border-collapse:collapse;min-width:520px}
+.standings th,.standings td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:10px}
+.standings th{color:var(--gold);font-size:9px;letter-spacing:1px;background:#191d24}
+.standings td{color:#dce0e7}
+.standings td:first-child{font-weight:bold;color:white}
+.format-note{padding:12px 14px;margin-bottom:14px;border-left:3px solid var(--red);background:#171a20;color:var(--muted);font-size:10px;line-height:1.6}
+.double-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}
+.double-lane{min-width:0;border:1px solid var(--line);padding:12px;background:#0d0f13}
+.double-lane h3{font-size:11px;letter-spacing:2px;color:var(--gold);margin:4px 0 14px}
+@media(max-width:700px){.double-layout{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -455,7 +466,21 @@ function render(data){
   document.getElementById("matchCount").textContent=
     matches.length+" MATCHES";
 
-  const finalMatch=matches.find(m=>m.round_name==="Final" && m.status==="completed" && m.winner_name);
+  const format=tournament.format||"single_elimination";
+  const formatLabels={
+    single_elimination:"SINGLE ELIMINATION",
+    double_elimination:"DOUBLE ELIMINATION",
+    round_robin:"ROUND ROBIN",
+    swiss:"SWISS SYSTEM"
+  };
+  const formatNotes={
+    single_elimination:"One loss eliminates a player. Winners advance through the knockout rounds.",
+    double_elimination:"Winners and Losers Brackets are shown separately. Label fixtures as “Winners Bracket - Round 1”, “Losers Bracket - Round 1” and “Grand Final” when creating them.",
+    round_robin:"Every participant can play the other participants. Standings are calculated from completed fixtures (3 points for a win).",
+    swiss:"Standings are calculated from completed fixtures (3 points for a win). Create each Swiss round manually using the current standings."
+  };
+  let extra='<div class="format-note"><strong>'+formatLabels[format]+'</strong> · '+formatNotes[format]+'</div>';
+  const finalMatch=matches.find(m=>(m.round_name==="Final"||m.round_name==="Grand Final") && m.status==="completed" && m.winner_name);
 
   if(finalMatch){
     document.getElementById("championName").textContent=finalMatch.winner_name;
@@ -475,20 +500,49 @@ function render(data){
     groups[m.round_name].push(m);
   });
 
-  const stages=[
-    ...Object.keys(groups).filter(r=>/^Round \\d+$/.test(r)).sort((a,b)=>Number(b.slice(6))-Number(a.slice(6))),
-    ...["Quarter Final","Semi Final","Final"].filter(r=>groups[r]),
-    ...Object.keys(groups).filter(r=>!/^Round \\d+$/.test(r) && !["Quarter Final","Semi Final","Final"].includes(r))
-  ];
+  const participants={};
+  matches.forEach(m=>{
+    [[m.player1_id,m.player1_name],[m.player2_id,m.player2_name]].forEach(([id,name])=>{
+      if(id && !participants[id])participants[id]={id:Number(id),name:name||"Player",played:0,wins:0,losses:0,points:0};
+    });
+    if(String(m.status).toLowerCase()==="completed" && m.winner_id){
+      const winner=participants[m.winner_id];
+      const loserId=Number(m.winner_id)===Number(m.player1_id)?m.player2_id:m.player1_id;
+      const loser=participants[loserId];
+      if(winner){winner.played++;winner.wins++;winner.points+=3;}
+      if(loser){loser.played++;loser.losses++;}
+    }
+  });
+  const standings=Object.values(participants).sort((a,b)=>b.points-a.points||b.wins-a.wins||a.name.localeCompare(b.name));
+  const standingsHTML=(title)=>'<div class="section-title"><h2>'+title+'</h2><span>'+standings.length+' PLAYERS</span></div><div class="standings"><table><thead><tr><th>RANK</th><th>PLAYER</th><th>PLAYED</th><th>W</th><th>L</th><th>POINTS</th></tr></thead><tbody>'+standings.map((p,i)=>'<tr><td>#'+(i+1)+'</td><td>'+safe(p.name)+'</td><td>'+p.played+'</td><td>'+p.wins+'</td><td>'+p.losses+'</td><td><strong>'+p.points+'</strong></td></tr>').join('')+'</tbody></table></div>';
 
-  document.getElementById("bracket").innerHTML=stages.map(round=>`
+  const stages=[
+    ...Object.keys(groups).filter(r=>/^Round \\d+$/.test(r)).sort((a,b)=>Number(a.slice(6))-Number(b.slice(6))),
+    ...["Round of 16","Quarter Final","Semi Final","Final","Grand Final"].filter(r=>groups[r]),
+    ...Object.keys(groups).filter(r=>!/^Round \\d+$/.test(r) && !["Round of 16","Quarter Final","Semi Final","Final","Grand Final"].includes(r))
+  ];
+  const stageHTML=stages.map(round=>`
     <section class="round">
       <div class="round-heading">${safe(round).toUpperCase()}</div>
-      ${groups[round]
-        .map(matchCard)
-        .join("")}
+      ${groups[round].map(matchCard).join("")}
     </section>
   `).join("");
+
+  if(format==="round_robin" || format==="swiss"){
+    document.getElementById("bracket").style.display="block";
+    document.getElementById("bracket").innerHTML=extra+standingsHTML(format==="round_robin"?"ROUND ROBIN STANDINGS":"SWISS STANDINGS")+'<div class="section-title"><h2>FIXTURES & RESULTS</h2><span>'+matches.length+' MATCHES</span></div><div class="bracket" style="padding-top:0">'+stageHTML+'</div>';
+  }else if(format==="double_elimination"){
+    const winners=stages.filter(r=>/^Winners Bracket/i.test(r));
+    const losers=stages.filter(r=>/^Losers Bracket/i.test(r));
+    const grand=stages.filter(r=>/^(Grand Final|Final)$/i.test(r));
+    const lane=(title,keys)=>'<section class="double-lane"><h3>'+title+'</h3>'+keys.map(k=>'<div class="round-heading">'+safe(k).toUpperCase()+'</div>'+groups[k].map(matchCard).join("")).join("")+'</section>';
+    const other=stages.filter(r=>!winners.includes(r)&&!losers.includes(r)&&!grand.includes(r));
+    document.getElementById("bracket").style.display="block";
+    document.getElementById("bracket").innerHTML=extra+'<div class="double-layout">'+lane("WINNERS BRACKET",winners.concat(other)) + lane("LOSERS BRACKET",losers)+'</div>'+(grand.length?'<div class="section-title"><h2>GRAND FINAL</h2></div>'+lane("CHAMPIONSHIP",grand):"");
+  }else{
+    document.getElementById("bracket").style.display="grid";
+    document.getElementById("bracket").innerHTML=extra+stageHTML;
+  }
 }
 
 async function loadBracket(tournamentId){
