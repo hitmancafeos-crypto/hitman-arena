@@ -328,7 +328,7 @@ export async function onRequest({ request, env }) {
           !Number.isInteger(matchNumber) || matchNumber < 1 ||
           !Number.isInteger(player1Id) || player1Id < 1 ||
           !Number.isInteger(player2Id) || player2Id < 1 ||
-          player1Id === player2Id || !/^Round (?:[1-9]|[1-9][0-9]|100)$/.test(roundName)) {
+          player1Id === player2Id || !/^(?:Round (?:[1-9]|[1-9][0-9]|100)|Winners Bracket - Round (?:[1-9]|[1-9][0-9]|100)|Losers Bracket - Round (?:[1-9]|[1-9][0-9]|100)|Grand Final)$/.test(roundName)) {
         return json({ success: false, message: "Check the match details" }, 400);
       }
 
