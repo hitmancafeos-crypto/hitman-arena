@@ -25,6 +25,13 @@ export async function onRequest({ request, env }) {
     return json({ success: false, message: "Unauthorized" }, 401);
   }
 
+  // Backward-compatible schema upgrade: existing tournaments default to single elimination.
+  try {
+    await env.DB.prepare("ALTER TABLE tournaments ADD COLUMN format TEXT NOT NULL DEFAULT 'single_elimination'").run();
+  } catch (error) {
+    // The column already exists; continue without changing existing tournament data.
+  }
+
   if (request.method === "GET") {
     try {
       const [players, tournaments, matches] = await Promise.all([
@@ -140,7 +147,12 @@ export async function onRequest({ request, env }) {
       const game = String(data.game || "").trim();
       const status = String(data.status || "upcoming");
       const stage = String(data.current_stage || "Round 1");
+      const format = String(data.format || "single_elimination");
       const poster = String(data.poster_url || "").trim();
+
+      if (!["single_elimination", "double_elimination", "round_robin", "swiss"].includes(format)) {
+        return json({ success: false, message: "Select a valid tournament format" }, 400);
+      }
 
       if (!name || !game || name.length > 100 || game.length > 60) {
         return json({ success: false, message: "Enter a valid tournament name and game" }, 400);
@@ -160,15 +172,16 @@ export async function onRequest({ request, env }) {
 
       const result = await env.DB.prepare(`
         INSERT INTO tournaments (
-          name, game, status, current_stage, poster_url
+          name, game, status, current_stage, poster_url, format
         )
-        VALUES (?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?)
       `).bind(
         name,
         game,
         status,
         stage,
-        poster || null
+        poster || null,
+        format
       ).run();
 
       return json({
@@ -185,8 +198,12 @@ export async function onRequest({ request, env }) {
       const game = String(data.game || "").trim();
       const status = String(data.status || "upcoming");
       const stage = String(data.current_stage || "Round 1");
+      const format = String(data.format || "single_elimination");
       const poster = String(data.poster_url || "").trim();
 
+      if (!["single_elimination", "double_elimination", "round_robin", "swiss"].includes(format)) {
+        return json({ success: false, message: "Select a valid tournament format" }, 400);
+      }
       if (!Number.isInteger(tournamentId) || tournamentId < 1) return json({ success: false, message: "Invalid tournament" }, 400);
       if (!name || !game || name.length > 100 || game.length > 60) return json({ success: false, message: "Enter a valid tournament name and game" }, 400);
       if (!["upcoming", "live", "completed"].includes(status)) return json({ success: false, message: "Invalid tournament status" }, 400);
@@ -196,10 +213,16 @@ export async function onRequest({ request, env }) {
       const existing = await env.DB.prepare("SELECT id FROM tournaments WHERE id = ?").bind(tournamentId).first();
       if (!existing) return json({ success: false, message: "Tournament not found" }, 404);
 
+      const existingMatch = await env.DB.prepare("SELECT id FROM matches WHERE tournament_id = ? LIMIT 1").bind(tournamentId).first();
+      const currentTournament = await env.DB.prepare("SELECT format FROM tournaments WHERE id = ?").bind(tournamentId).first();
+      if (existingMatch && currentTournament?.format !== format) {
+        return json({ success: false, message: "Tournament format cannot be changed after fixtures are created. Existing match history is protected." }, 400);
+      }
+
       await env.DB.prepare(`
-        UPDATE tournaments SET name = ?, game = ?, status = ?, current_stage = ?, poster_url = ?
+        UPDATE tournaments SET name = ?, game = ?, status = ?, current_stage = ?, poster_url = ?, format = ?
         WHERE id = ?
-      `).bind(name, game, status, stage, poster || null, tournamentId).run();
+      `).bind(name, game, status, stage, poster || null, format, tournamentId).run();
 
       return json({ success: true, message: "Tournament updated successfully" });
     }
