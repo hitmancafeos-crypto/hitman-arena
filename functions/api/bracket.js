@@ -12,7 +12,7 @@ export async function onRequest({ request, env }) {
     const requestedId = Number(url.searchParams.get("tournament_id"));
 
     const tournamentRows = await env.DB.prepare(
-      "SELECT id, name, game, status, current_stage FROM tournaments ORDER BY id DESC"
+      "SELECT id, name, game, status, current_stage, format FROM tournaments ORDER BY id DESC"
     ).all();
     const tournaments = tournamentRows.results || [];
 
@@ -20,13 +20,13 @@ export async function onRequest({ request, env }) {
 
     if (Number.isInteger(requestedId) && requestedId > 0) {
       tournament = await env.DB.prepare(`
-        SELECT id, name, game, status, current_stage
+        SELECT id, name, game, status, current_stage, format
         FROM tournaments
         WHERE id = ?
       `).bind(requestedId).first();
     } else {
       tournament = await env.DB.prepare(`
-        SELECT id, name, game, status, current_stage
+        SELECT id, name, game, status, current_stage, format
         FROM tournaments
         ORDER BY id DESC
         LIMIT 1
