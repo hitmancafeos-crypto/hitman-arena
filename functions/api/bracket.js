@@ -8,6 +8,13 @@ export async function onRequest({ request, env }) {
   }
 
   try {
+    // Keep the public bracket compatible with older D1 databases.
+    try {
+      await env.DB.prepare("ALTER TABLE tournaments ADD COLUMN format TEXT NOT NULL DEFAULT 'single_elimination'").run();
+    } catch (error) {
+      // Column already exists.
+    }
+
     const url = new URL(request.url);
     const requestedId = Number(url.searchParams.get("tournament_id"));
 
