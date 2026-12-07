@@ -232,6 +232,7 @@ select option{background:#121419}
 <div class="field"><label>TOURNAMENT NAME *</label><input id="tournamentName" required placeholder="TEKKEN 8 Championship"></div>
 <div class="field"><label>GAME *</label><input id="tournamentGame" required placeholder="TEKKEN 8"></div>
 <div class="field"><label>STATUS</label><select id="tournamentStatus"><option value="upcoming">Upcoming</option><option value="live">Live</option><option value="completed">Completed</option></select></div>
+<div class="field"><label>TOURNAMENT FORMAT *</label><select id="tournamentFormat" required><option value="single_elimination">Single Elimination</option><option value="double_elimination">Double Elimination</option><option value="round_robin">Round Robin</option><option value="swiss">Swiss System</option></select></div>
 <div class="field"><label>CURRENT STAGE</label><select id="tournamentStage"><option>Round 1</option><option>Round of 16</option><option>Quarter Final</option><option>Semi Final</option><option>Final</option><option>Completed</option></select></div>
 <div class="field full"><label>TOURNAMENT POSTER IMAGE URL</label><input id="tournamentPoster" type="url" placeholder="https://example.com/poster.jpg"></div>
 </div>
@@ -393,7 +394,7 @@ function renderTournaments(){
  $("tournamentTotal").textContent=tournaments.length+" TOURNAMENTS";
  $("allTournaments").innerHTML=tournaments.length?tournaments.map(t=>{
   const poster=t.poster_url?'<img class="poster" src="'+escapeHTML(t.poster_url)+'" alt="Poster" onerror="this.style.display=\'none\'">':"";
-  return '<div class="player-item"><div class="player-info">'+poster+'<strong>'+escapeHTML(t.name)+'</strong><small>'+escapeHTML(t.game)+' · '+escapeHTML(t.current_stage||"Round 1")+'</small></div>'+statusPill(t.status)+'<div class="player-actions"><button type="button" class="small-btn edit edit-tournament" data-id="'+Number(t.id)+'">EDIT</button><button type="button" class="small-btn delete delete-tournament" data-id="'+Number(t.id)+'">DELETE</button></div></div>';
+  return '<div class="player-item"><div class="player-info">'+poster+'<strong>'+escapeHTML(t.name)+'</strong><small>'+escapeHTML(t.game)+' · '+escapeHTML(t.current_stage||"Round 1")+' · '+escapeHTML(({single_elimination:"Single Elimination",double_elimination:"Double Elimination",round_robin:"Round Robin",swiss:"Swiss System"})[t.format]||"Single Elimination")+'</small></div>'+statusPill(t.status)+'<div class="player-actions"><button type="button" class="small-btn edit edit-tournament" data-id="'+Number(t.id)+'">EDIT</button><button type="button" class="small-btn delete delete-tournament" data-id="'+Number(t.id)+'">DELETE</button></div></div>';
  }).join(""):'<div class="empty">No tournaments created yet.</div>';
  $("matchTournament").innerHTML='<option value="">Select tournament</option>'+tournaments.map(t=>'<option value="'+Number(t.id)+'">'+escapeHTML(t.name)+'</option>').join("");
 }
@@ -562,7 +563,8 @@ $("tournamentForm").addEventListener("submit",async event=>{
   game:$("tournamentGame").value.trim(),
   status:$("tournamentStatus").value,
   current_stage:$("tournamentStage").value,
-  poster_url:$("tournamentPoster").value.trim()
+  poster_url:$("tournamentPoster").value.trim(),
+  format:$("tournamentFormat").value
  };
  if(editingTournamentId)payload.tournament_id=editingTournamentId;
  const busyLabel=editingTournamentId?"SAVE CHANGES":"+ CREATE TOURNAMENT";
@@ -590,6 +592,7 @@ $("allTournaments").addEventListener("click",async event=>{
   $("tournamentStatus").value=t.status||"upcoming";
   $("tournamentStage").value=t.current_stage||"Round 1";
   $("tournamentPoster").value=t.poster_url||"";
+  $("tournamentFormat").value=t.format||"single_elimination";
   $("tournamentSubmit").textContent="SAVE CHANGES";
   $("cancelTournamentEdit").classList.remove("hidden");
   switchPage("tournaments");
